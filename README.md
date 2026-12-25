@@ -21,10 +21,14 @@ busy with other work, so treat the ratios as approximate. [Data](docs/benchmark.
 
 ## Install
 
-    cargo install --git https://github.com/Hexay/detect-secrets-rs detect-secrets
+    pip install detect-secrets-rs
 
-This installs `detect-secrets` and `detect-secrets-hook`, the same names that the Python package uses. It is tested on
-Linux with glibc only.
+Or use `uv tool install detect-secrets-rs`, or download the programs from the
+[latest release](https://github.com/Hexay/detect-secrets-rs/releases/latest). There are builds for Linux (glibc 2.28 or
+later), macOS and Windows.
+
+This installs `detect-secrets` and `detect-secrets-hook`, the same names that the Python package uses, so keep the two
+in separate environments.
 
 ## Use
 
@@ -43,7 +47,8 @@ With [pre-commit](https://pre-commit.com):
     - id: detect-secrets
       name: Detect secrets
       entry: detect-secrets-hook --baseline .secrets.baseline
-      language: system
+      language: python
+      additional_dependencies: [detect-secrets-rs==0.1.0]
 ```
 
 The [original documentation](https://github.com/Yelp/detect-secrets#readme) covers everything else.
@@ -58,6 +63,8 @@ The [original documentation](https://github.com/Yelp/detect-secrets#readme) cove
   ignores `REQUESTS_CA_BUNDLE` and `.netrc`.
 - **Crashes** print one line instead of a traceback, with the same exit code.
 - **`scan --string`** can find several values with one plugin. The original shows one at random; this shows the last.
+- **Windows:** files are read as UTF-8, as Python does with `PYTHONUTF8=1`. Usage messages say `detect-secrets`, not the
+  path of the Python launcher.
 - **Rare input:** `\N{NAME}` in regexes and arguments that are not UTF-8 are unsupported. Recursive YAML, which hangs
   the original, stops with an error.
 
@@ -81,9 +88,10 @@ the detectors that cannot match it.
 
     cargo test --workspace
 
-The parity tools compare the port with Python. They need `detect-secrets==1.5.0` in a virtual environment at
+CI also compares the port with Python on Linux, macOS and Windows, using ten repositories and every option case. To run
+the parity tools yourself, you need `detect-secrets==1.5.0` in a virtual environment at
 `oracle/venv-plain`, a second one at `oracle/venv` that adds `pyahocorasick` and `gibberish-detector`, and repositories
-to scan in `work/corpus` or `DETECT_SECRETS_CORPUS`, including `Yelp-detect-secrets`.
+to scan in `work/corpus` or `DETECT_SECRETS_CORPUS`. `tools/small_corpus.py` clones the ten that CI uses.
 
 | Command | Compares |
 |---|---|
