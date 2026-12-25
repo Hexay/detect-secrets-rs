@@ -7,4 +7,3 @@ license.workspace = true
 
 [dependencies]
 pycompat = { path = "../pycompat" }
-pyre = { path = "../pyre" }
