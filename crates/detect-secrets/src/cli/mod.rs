@@ -1,6 +1,7 @@
 //! Command line: argument parsing, upstream's post-processors, and the hand-over to Python for custom code.
 
 pub mod args;
+mod custom;
 mod post;
 pub mod spec;
 mod types;

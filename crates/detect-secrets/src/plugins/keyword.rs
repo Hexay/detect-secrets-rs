@@ -81,3 +81,30 @@ impl Keyword {
 fn compile(pattern: &str, flags: u32) -> Regex {
     Regex::new(pattern, flags).expect("built-in regex")
 }
+
+#[cfg(test)]
+mod tests {
+    use pycompat::json::{Value, loads};
+
+    use super::*;
+
+    /// `testdata/keyword_patterns.json` lists `[pattern, flags, group]` as detect-secrets 1.5.0 compiles them.
+    #[test]
+    fn patterns_match_upstream() {
+        let keyword = Keyword::new(None).unwrap();
+        let sets = [&keyword.config, &keyword.golang, &keyword.common_c, &keyword.c_plus_plus, &keyword.quotes_required];
+        let ours = sets.into_iter().flatten().map(|Rule(regex, group)| (regex.pattern().to_owned(), *group as i64));
+
+        let Ok(Value::Array(expected)) = loads(include_str!("../../testdata/keyword_patterns.json")) else {
+            panic!("invalid test data")
+        };
+        let theirs = expected.iter().map(|entry| match entry {
+            Value::Array(fields) => match &fields[..] {
+                [Value::Str(pattern), Value::Int(_), Value::Int(group)] => (pattern.clone(), *group),
+                _ => panic!("invalid entry"),
+            },
+            _ => panic!("invalid entry"),
+        });
+        assert_eq!(ours.collect::<Vec<_>>(), theirs.collect::<Vec<_>>());
+    }
+}

@@ -32,7 +32,7 @@ def mask(data):
     return GENERATED_AT.sub('"generated_at": "X"', data.decode('utf-8', 'surrogateescape'))
 
 
-def run_step(step, repo, binaries):
+def run_step(step, repo, binaries, seed):
     program, args, options = step
     args = [a.replace('{repo}', str(repo)) for a in args]
     if program == 'edit':
@@ -42,7 +42,7 @@ def run_step(step, repo, binaries):
         path.write_text(text.replace(args[1], args[2]))
         return []
     executable = {'git': 'git', 'scan': binaries / 'detect-secrets', 'hook': binaries / 'detect-secrets-hook'}[program]
-    environment = {'PATH': os.environ['PATH'], 'HOME': str(WORK), 'PYTHONHASHSEED': '0', 'COLUMNS': '100',
+    environment = {'PATH': os.environ['PATH'], 'HOME': str(WORK), 'PYTHONHASHSEED': str(seed), 'COLUMNS': '100',
                    'TERM': 'dumb', 'LANG': 'C.UTF-8', 'HTTPS_PROXY': OFFLINE, 'HTTP_PROXY': OFFLINE,
                    **options.get('env', {})}
     result = subprocess.run([executable, *args], cwd=repo / options.get('cwd', '.'), env=environment,
@@ -53,12 +53,12 @@ def run_step(step, repo, binaries):
     return [program, result.returncode, mask(result.stdout), 'Traceback' if 'Traceback' in stderr else stderr]
 
 
-def run_case(name, binaries):
+def run_case(name, binaries, seed=0):
     base = WORK / name
     shutil.rmtree(base, ignore_errors=True)
     repo = base / 'repo'
     shutil.copytree(WORK / 'fixture', repo, symlinks=True)
-    steps = [run_step(step, repo, binaries) for step in parity_cases.cases()[name]]
+    steps = [run_step(step, repo, binaries, seed) for step in parity_cases.cases()[name]]
     files = {}
     for path in sorted(repo.rglob('*')):
         relative = path.relative_to(repo)
@@ -109,7 +109,16 @@ def main():
 
     def check(name):
         reference = expected(name)
-        return name, difference(reference, run_case(name, args.binaries)) if args.mode == 'compare' else []
+        if args.mode == 'oracle':
+            return name, []
+        actual = run_case(name, args.binaries)
+        lines = difference(reference, actual)
+        if lines and name in parity_cases.ORDER_DEPENDENT:
+            # Upstream's answer depends on hash randomisation, so any answer it can give is right.
+            for seed in range(1, 40):
+                if not difference(run_case(name, PYTHON, seed), actual):
+                    return name, []
+        return name, lines
 
     names = [name for name in parity_cases.cases() if args.filter in name]
     with ThreadPoolExecutor(args.jobs) as pool:

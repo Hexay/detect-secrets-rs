@@ -5,6 +5,10 @@ A step is (program, arguments, options); options are `to` (stdout goes to this f
 BASELINE = '.secrets.baseline'
 
 
+# `--string` reports one of several values that a plugin finds, picked by set order.
+ORDER_DEPENDENT = {'string_9', 'string_stdin_9'}
+
+
 def scan(*args, **options):
     return 'scan', ['scan', *args], options
 
@@ -55,6 +59,9 @@ def scans():
         'disable_non_text': ['--disable-filter', 'detect_secrets.filters.heuristic.is_non_text_file', 'made'],
         'disable_unknown_filter': ['--disable-filter', 'nope.nope'],
         'filter_dup': ['--filter', 'detect_secrets.filters.heuristic.is_uuid'],
+        'filter_not_function': ['--filter', 'detect_secrets.filters.heuristic.os'],
+        'filter_builtin': ['--filter', 'detect_secrets.filters.heuristic.is_lock_file'],
+        'filter_no_dot': ['--filter', 'nodots'],
         'allowlisted': ['--only-allowlisted'], 'allowlisted_dir': ['--only-allowlisted', 'made'],
         'allowlisted_empty': ['--only-allowlisted', 'made/empty.txt', 'made/mixed.py'],
         'list_plugins': ['--list-all-plugins'], 'root_abs': ['-C', '{repo}/made'], 'root_file': ['made/binary.bin'],
@@ -87,6 +94,8 @@ def baselines():
         'rescan_options': [scan('-n', '--hex-limit', '2', '--disable-plugin', 'KeywordDetector', to=BASELINE), rescan],
         'rescan_force': [scan('-n', '--disable-plugin', 'KeywordDetector', to=BASELINE),
                          scan('-n', '--baseline', BASELINE, '--force-use-all-plugins')],
+        'rescan_force_filters': [scan('-n', '--exclude-lines', 'password', to=BASELINE),
+                                 scan('-n', '--baseline', BASELINE, '--force-use-all-plugins')],
         'rescan_slim': [scan('-n', '--slim', to=BASELINE), rescan],
         'rescan_verify_flag': [NEW, scan('--baseline', BASELINE, '--exclude-files', '.*')],
         'baseline_missing': [scan('-n', '--baseline', 'nope')],

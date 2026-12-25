@@ -3,6 +3,7 @@
 use pycompat::json::{Object, Value};
 
 use super::args::{Action, Args, Program};
+use super::custom::check_custom_filter;
 use super::spec::Extras;
 use crate::baseline;
 use crate::collection::Collection;
@@ -25,7 +26,7 @@ pub struct LoadedBaseline {
     pub secrets: Collection,
 }
 
-fn argument_error<T>(message: impl Into<String>) -> Result<T> {
+pub fn argument_error<T>(message: impl Into<String>) -> Result<T> {
     Err(Stop::Argument(message.into()))
 }
 
@@ -41,7 +42,8 @@ pub fn process(program: Program, extras: Extras, args: &mut Args) -> Result<Sess
     let scans = program == Program::Hook || args.action == Some(Action::Scan);
     if scans {
         if args.force_use_all_plugins && session.baseline.is_some() {
-            session.settings.plugins = Object::new();
+            // Upstream resets filters along with plugins, dropping whatever the baseline configured.
+            session.settings = Settings::default();
             session.settings.use_all_plugins_if_empty();
         }
         plugin_options(args, &mut session.settings)?;
@@ -129,38 +131,4 @@ fn filter_options(args: &Args, extras: Extras, settings: &mut Settings) -> Resul
         filters.insert(path.as_str(), Object::new());
     }
     Ok(())
-}
-
-/// `_raise_if_custom_filter_path_is_invalid` for paths that can be judged without importing anything.
-fn check_custom_filter(path: &str) -> Result<()> {
-    if path.starts_with("file://") {
-        return Err(Stop::NeedsPython(format!("custom filter `{path}`")));
-    }
-    let Some((module, function)) = path.rsplit_once('.') else {
-        return argument_error("Invalid Python module path for custom filter.");
-    };
-    let functions: &[&str] = match module {
-        "detect_secrets.filters.allowlist" => &["is_line_allowlisted"],
-        "detect_secrets.filters.common" => {
-            &["is_invalid_file", "is_baseline_file", "is_ignored_due_to_verification_policies"]
-        }
-        "detect_secrets.filters.regex" => &["should_exclude_line", "should_exclude_file", "should_exclude_secret"],
-        "detect_secrets.filters.heuristic" => &[
-            "is_sequential_string",
-            "is_potential_uuid",
-            "is_likely_id_string",
-            "is_non_text_file",
-            "is_templated_secret",
-            "is_prefixed_with_dollar_sign",
-            "is_indirect_reference",
-            "is_lock_file",
-            "is_not_alphanumeric_string",
-            "is_swagger_file",
-        ],
-        _ => return Err(Stop::NeedsPython(format!("custom filter `{path}`"))),
-    };
-    if functions.contains(&function) {
-        return Ok(());
-    }
-    Err(Stop::NeedsPython(format!("custom filter `{path}`")))
 }
