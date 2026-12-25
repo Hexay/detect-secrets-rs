@@ -6,6 +6,7 @@ use crate::crash::{Result, Stop};
 use crate::filetype::{self, FileType};
 use crate::filters::Filters;
 use crate::log;
+use crate::plugins::prefilter::{Prefilter, bits};
 use crate::plugins::{self, Plugin};
 use crate::secret::Secret;
 use crate::settings::{ALLOWLIST_FILTER, Settings, VERIFY_FILTER};
@@ -16,6 +17,7 @@ use crate::verify::{self, Verdict};
 pub struct Engine {
     pub plugins: Vec<Plugin>,
     pub filters: Filters,
+    prefilter: Prefilter,
 }
 
 /// A line under analysis, already stripped on the right.
@@ -29,7 +31,9 @@ struct Line<'a, S> {
 
 impl Engine {
     pub fn new(settings: &Settings) -> Result<Self> {
-        Ok(Engine { plugins: plugins::build(&settings.plugins)?, filters: Filters::build(&settings.filters)? })
+        let plugins = plugins::build(&settings.plugins)?;
+        let prefilter = Prefilter::new(&plugins);
+        Ok(Engine { plugins, filters: Filters::build(&settings.filters)?, prefilter })
     }
 
     /// `scan_file`.
@@ -82,7 +86,8 @@ impl Engine {
     /// Line filters have no side effects, so they only run once a plugin has found something.
     fn scan_line<S: AsRef<str>>(&self, line: &Line<'_, S>, found: &mut Vec<Secret>) {
         let mut line_passed = false;
-        for plugin in &self.plugins {
+        for index in bits(self.prefilter.candidates(line.text)) {
+            let plugin = &self.plugins[index];
             let values = plugin.analyze_line(line.filetype, line.text, false);
             if values.is_empty() {
                 continue;
