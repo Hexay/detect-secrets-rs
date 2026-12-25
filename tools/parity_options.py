@@ -33,6 +33,15 @@ def mask(data):
     return GENERATED_AT.sub('"generated_at": "X"', data.decode('utf-8', 'surrogateescape'))
 
 
+def launcher(program, binaries):
+    name, module = {'scan': ('detect-secrets', 'main'), 'hook': ('detect-secrets-hook', 'pre_commit_hook')}[program]
+    if sys.platform == 'win32' and binaries in (PYTHON, PYTHON_EXTRAS):
+        # The installed launcher puts its own path in usage messages, which the port does not imitate.
+        start = f'import sys; from detect_secrets.{module} import main; sys.argv[0] = {name!r}; sys.exit(main())'
+        return [binaries / 'python', '-c', start]
+    return [binaries / name]
+
+
 def run_step(step, repo, binaries, seed, extra):
     program, args, options = step
     args = [a.replace('{repo}', str(repo)) for a in args]
@@ -42,12 +51,12 @@ def run_step(step, repo, binaries, seed, extra):
         assert args[1] in text, step
         path.write_text(text.replace(args[1], args[2]), encoding='utf-8')
         return []
-    executable = {'git': 'git', 'scan': binaries / 'detect-secrets', 'hook': binaries / 'detect-secrets-hook'}[program]
+    command = ['git'] if program == 'git' else launcher(program, binaries)
     environment = {**{k: os.environ[k] for k in INHERITED if k in os.environ}, 'HOME': str(WORK), 'PYTHONHASHSEED': str(seed), 'COLUMNS': '100',
                    'TERM': 'dumb', 'LANG': 'C.UTF-8', 'HTTPS_PROXY': OFFLINE, 'HTTP_PROXY': OFFLINE,
                    'DETECT_SECRETS_PYTHON': str(PYTHON / 'python'),
                    **extra, **options.get('env', {})}
-    result = subprocess.run([executable, *args], cwd=repo / options.get('cwd', '.'), env=environment,
+    result = subprocess.run([*command, *args], cwd=repo / options.get('cwd', '.'), env=environment,
                             input=options.get('stdin', '').encode(), capture_output=True, timeout=300)
     if 'to' in options:
         (repo / options['to']).write_bytes(result.stdout)
