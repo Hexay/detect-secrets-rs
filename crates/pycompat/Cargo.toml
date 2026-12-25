@@ -1,0 +1,8 @@
+[package]
+name = "pycompat"
+description = "Python str, path and json behaviour"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]

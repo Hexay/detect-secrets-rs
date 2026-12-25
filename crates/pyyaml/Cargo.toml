@@ -1,0 +1,9 @@
+[package]
+name = "pyyaml"
+description = "PyYAML 6 SafeLoader composer port and detect-secrets YAML transformer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+pycompat = { path = "../pycompat" }

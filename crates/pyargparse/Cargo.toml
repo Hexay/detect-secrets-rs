@@ -1,0 +1,9 @@
+[package]
+name = "pyargparse"
+description = "Python 3.14 argparse subset with identical usage, help and errors"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+pycompat = { path = "../pycompat" }

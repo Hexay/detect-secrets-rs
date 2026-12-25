@@ -1,0 +1,10 @@
+[package]
+name = "pyini"
+description = "Python 3.14 configparser port and detect-secrets INI transformer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+pycompat = { path = "../pycompat" }
+pyre = { path = "../pyre" }
