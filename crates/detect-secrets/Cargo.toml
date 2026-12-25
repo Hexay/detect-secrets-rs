@@ -22,3 +22,5 @@ pyyaml = { path = "../pyyaml" }
 pyini = { path = "../pyini" }
 pyargparse = { path = "../pyargparse" }
 pycompat = { path = "../pycompat" }
+aho-corasick = "1.1"
+sha1 = "0.10"
