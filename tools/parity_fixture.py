@@ -49,7 +49,7 @@ key_id = "c3VwZXIgbG9uZyBzdHJpbmcgc2hvdWxkIGNhdXNlIGVub3VnaCBlbnRyb3B5"
     'separators.py': 'a = 1\x0c\npassword = "formfeed123"\x0b\nsecret = "ls\u2028value12"\r\n',
     'latin1.py': b'password = "caf\xe9 value12"\n',
     'binary.bin': b'\x00\x01password = "inbinary123"\n',
-    'nul.py': b'password = "with\x00nul12345"\n',
+    'nulbyte.py': b'password = "with\x00nul12345"\n',
     'main.go': 'package main\nvar password := "govalue1234"\nfunc f() { secret := `backtick123` }\n',
     'main.c': '#define X\nchar *password = "cvalue12345";\nif (secret[4] == "cvalue99") {}\n',
     'main.cpp': 'std::string password("cppvalue123");\nsecret.assign("cppassign12");\n',
