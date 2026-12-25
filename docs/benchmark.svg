@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="376" viewBox="0 0 880 376" role="img">
+<title>Scan time and peak memory, Python and Rust</title>
+<style>
+text{font:13px system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#52514e}
+.title{font-size:15px;font-weight:600;fill:#0b0b0b}
+.rust-value{font-weight:600;fill:#0b0b0b}
+.note{font-size:12px;font-weight:400;fill:#75736e}
+.python{fill:#898781}
+.rust{fill:#2a78d6}
+.axis{stroke:#c3c2b7}
+@media (prefers-color-scheme:dark){
+text{fill:#c3c2b7}
+.title,.rust-value{fill:#f0efec}
+.note{fill:#98968f}
+.python{fill:#6e6d68}
+.rust{fill:#3987e5}
+.axis{stroke:#383835}
+}
+</style>
+<rect class="python" x="110" y="4" width="12" height="12" rx="2"/>
+<text class="" x="128.0" y="15" >detect-secrets 1.5.0 (Python)</text>
+<rect class="rust" x="340" y="4" width="12" height="12" rx="2"/>
+<text class="" x="358.0" y="15" >detect-secrets-rs</text>
+<text class="title" x="110.0" y="58" >Scan time<tspan class="note" dx="10">lower is better</tspan></text>
+<path class="axis" d="M109.5 78V368"/>
+<text class="" x="98.0" y="107" text-anchor="end">torchmetrics</text>
+<path class="python" d="M110 88h16.77q4.00 0 4.00 4.00v6.00q0 4.00 -4.00 4.00h-16.77z"/>
+<text class="python-value" x="136.8" y="99.5" >4.5 s</text>
+<path class="rust" d="M110 104h0.05q0.05 0 0.05 0.05v13.90q0 0.05 -0.05 0.05h-0.05z"/>
+<text class="rust-value" x="116.1" y="115.5" >22 ms</text>
+<text class="" x="98.0" y="155" text-anchor="end">tapioca</text>
+<path class="python" d="M110 136h84.10q4.00 0 4.00 4.00v6.00q0 4.00 -4.00 4.00h-84.10z"/>
+<text class="python-value" x="204.1" y="147.5" >19.1 s</text>
+<path class="rust" d="M110 152h0.26q0.26 0 0.26 0.26v13.48q0 0.26 -0.26 0.26h-0.26z"/>
+<text class="rust-value" x="116.5" y="163.5" >112 ms</text>
+<text class="" x="98.0" y="203" text-anchor="end">MultiQC</text>
+<path class="python" d="M110 184h109.37q4.00 0 4.00 4.00v6.00q0 4.00 -4.00 4.00h-109.37z"/>
+<text class="python-value" x="229.4" y="195.5" >24.6 s</text>
+<path class="rust" d="M110 200h0.32q0.32 0 0.32 0.32v13.35q0 0.32 -0.32 0.32h-0.32z"/>
+<text class="rust-value" x="116.6" y="211.5" >140 ms</text>
+<text class="" x="98.0" y="251" text-anchor="end">dd-trace-js</text>
+<path class="python" d="M110 232h144.91q4.00 0 4.00 4.00v6.00q0 4.00 -4.00 4.00h-144.91z"/>
+<text class="python-value" x="264.9" y="243.5" >32.2 s</text>
+<path class="rust" d="M110 248h0.31q0.31 0 0.31 0.31v13.39q0 0.31 -0.31 0.31h-0.31z"/>
+<text class="rust-value" x="116.6" y="259.5" >133 ms</text>
+<text class="" x="98.0" y="299" text-anchor="end">pdf.js</text>
+<path class="python" d="M110 280h214.67q4.00 0 4.00 4.00v6.00q0 4.00 -4.00 4.00h-214.67z"/>
+<text class="python-value" x="334.7" y="291.5" >47.4 s</text>
+<path class="rust" d="M110 296h0.93q0.93 0 0.93 0.93v12.14q0 0.93 -0.93 0.93h-0.93z"/>
+<text class="rust-value" x="117.9" y="307.5" >403 ms</text>
+<text class="" x="98.0" y="347" text-anchor="end">docling-core</text>
+<path class="python" d="M110 328h296.00q4.00 0 4.00 4.00v6.00q0 4.00 -4.00 4.00h-296.00z"/>
+<text class="python-value" x="416.0" y="339.5" >65.0 s</text>
+<path class="rust" d="M110 344h2.81q2.81 0 2.81 2.81v8.38q0 2.81 -2.81 2.81h-2.81z"/>
+<text class="rust-value" x="121.6" y="355.5" >1.2 s</text>
+<text class="title" x="510.0" y="58" >Peak memory<tspan class="note" dx="10">lower is better</tspan></text>
+<path class="axis" d="M509.5 78V368"/>
+<path class="python" d="M510 88h70.31q4.00 0 4.00 4.00v6.00q0 4.00 -4.00 4.00h-70.31z"/>
+<text class="python-value" x="590.3" y="99.5" >91 MB</text>
+<path class="rust" d="M510 104h1.63q1.63 0 1.63 1.63v10.73q0 1.63 -1.63 1.63h-1.63z"/>
+<text class="rust-value" x="519.3" y="115.5" >4 MB</text>
+<path class="python" d="M510 136h124.93q4.00 0 4.00 4.00v6.00q0 4.00 -4.00 4.00h-124.93z"/>
+<text class="python-value" x="644.9" y="147.5" >158 MB</text>
+<path class="rust" d="M510 152h4.74q4.00 0 4.00 4.00v6.00q0 4.00 -4.00 4.00h-4.74z"/>
+<text class="rust-value" x="524.7" y="163.5" >11 MB</text>
+<path class="python" d="M510 184h136.12q4.00 0 4.00 4.00v6.00q0 4.00 -4.00 4.00h-136.12z"/>
+<text class="python-value" x="656.1" y="195.5" >172 MB</text>
+<path class="rust" d="M510 200h13.15q4.00 0 4.00 4.00v6.00q0 4.00 -4.00 4.00h-13.15z"/>
+<text class="rust-value" x="533.1" y="211.5" >21 MB</text>
+<path class="python" d="M510 232h109.91q4.00 0 4.00 4.00v6.00q0 4.00 -4.00 4.00h-109.91z"/>
+<text class="python-value" x="629.9" y="243.5" >140 MB</text>
+<path class="rust" d="M510 248h3.88q3.88 0 3.88 3.88v6.24q0 3.88 -3.88 3.88h-3.88z"/>
+<text class="rust-value" x="523.8" y="259.5" >10 MB</text>
+<path class="python" d="M510 280h242.03q4.00 0 4.00 4.00v6.00q0 4.00 -4.00 4.00h-242.03z"/>
+<text class="python-value" x="762.0" y="291.5" >301 MB</text>
+<path class="rust" d="M510 296h15.68q4.00 0 4.00 4.00v6.00q0 4.00 -4.00 4.00h-15.68z"/>
+<text class="rust-value" x="535.7" y="307.5" >24 MB</text>
+<path class="python" d="M510 328h296.00q4.00 0 4.00 4.00v6.00q0 4.00 -4.00 4.00h-296.00z"/>
+<text class="python-value" x="816.0" y="339.5" >367 MB</text>
+<path class="rust" d="M510 344h35.77q4.00 0 4.00 4.00v6.00q0 4.00 -4.00 4.00h-35.77z"/>
+<text class="rust-value" x="555.8" y="355.5" >49 MB</text>
+</svg>

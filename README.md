@@ -5,10 +5,11 @@
 A fast, drop-in Rust port of [Yelp's detect-secrets](https://github.com/Yelp/detect-secrets) 1.5.0. It has the same
 commands, options and output, and reads and writes the same `.secrets.baseline` files.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/benchmark-dark.svg">
-  <img alt="Scan time and peak memory on six repositories. Python takes 4.5 to 65 seconds and 91 to 367 MB; Rust takes 0.02 to 1.2 seconds and 4 to 49 MB." src="docs/benchmark-light.svg">
-</picture>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Hexay/detect-secrets-rs/main/docs/benchmark.svg"
+       alt="Scan time and peak memory on six repositories. Python takes 4.5 to 65 seconds and 91 to 367 MB; Rust takes 0.02 to 1.2 seconds and 4 to 49 MB."
+       width="880">
+</p>
 
 - **Scans are 53–242x faster** and use 8–23x less memory on these six repositories.
 - **The pre-commit hook takes 0.6 ms** on one small file, instead of 98 ms.
