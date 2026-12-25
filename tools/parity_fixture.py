@@ -60,6 +60,12 @@ key_id = "c3VwZXIgbG9uZyBzdHJpbmcgc2hvdWxkIGNhdXNlIGVub3VnaCBlbnRyb3B5"
     'naïve.py': 'password = "unicodename1"\n',
     'with space.py': 'password = "spacename123"\n',
     'quote"name.py': 'password = "quotename123"\n',
+    'plugin.py': 'from detect_secrets.plugins.base import RegexBasedDetector\nimport re\n\n\n'
+                 'class HippoDetector(RegexBasedDetector):\n    secret_type = "Hippo"\n'
+                 '    denylist = [re.compile("hunter2[a-z]+")]\n',
+    'filters.py': 'def is_short(secret):\n    return len(secret) < 12\n',
+    'tiny.model': json.dumps({'charset': 'abcdeghnoprstuw', 'ngram_size': 2, 'counts': {
+        a: {b: 10 + 13 * i + 7 * j for j, b in enumerate('abcdeghnoprstuw')} for i, a in enumerate('abcdeghnoprstuw')}}),
     'no_version.json': '{"results": {}}\n',
 }
 

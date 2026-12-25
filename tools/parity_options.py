@@ -23,6 +23,7 @@ import parity_fixture
 ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / 'work' / 'options'
 PYTHON = ROOT / 'oracle/venv-plain/bin'
+PYTHON_EXTRAS = ROOT / 'oracle/venv/bin'
 # A dead proxy: verification must never send fixture secrets anywhere.
 OFFLINE = 'http://127.0.0.1:9'
 GENERATED_AT = re.compile(r'"generated_at": "[^"]*"')
@@ -32,7 +33,7 @@ def mask(data):
     return GENERATED_AT.sub('"generated_at": "X"', data.decode('utf-8', 'surrogateescape'))
 
 
-def run_step(step, repo, binaries, seed):
+def run_step(step, repo, binaries, seed, extra):
     program, args, options = step
     args = [a.replace('{repo}', str(repo)) for a in args]
     if program == 'edit':
@@ -44,7 +45,8 @@ def run_step(step, repo, binaries, seed):
     executable = {'git': 'git', 'scan': binaries / 'detect-secrets', 'hook': binaries / 'detect-secrets-hook'}[program]
     environment = {'PATH': os.environ['PATH'], 'HOME': str(WORK), 'PYTHONHASHSEED': str(seed), 'COLUMNS': '100',
                    'TERM': 'dumb', 'LANG': 'C.UTF-8', 'HTTPS_PROXY': OFFLINE, 'HTTP_PROXY': OFFLINE,
-                   **options.get('env', {})}
+                   'DETECT_SECRETS_PYTHON': str(PYTHON / 'python'),
+                   **extra, **options.get('env', {})}
     result = subprocess.run([executable, *args], cwd=repo / options.get('cwd', '.'), env=environment,
                             input=options.get('stdin', '').encode(), capture_output=True, timeout=300)
     if 'to' in options:
@@ -54,11 +56,12 @@ def run_step(step, repo, binaries, seed):
 
 
 def run_case(name, binaries, seed=0):
+    extra = {'DETECT_SECRETS_EXTRAS': 'word_list,gibberish'} if name.startswith('extras_') else {}
     base = WORK / name
     shutil.rmtree(base, ignore_errors=True)
     repo = base / 'repo'
     shutil.copytree(WORK / 'fixture', repo, symlinks=True)
-    steps = [run_step(step, repo, binaries, seed) for step in parity_cases.cases()[name]]
+    steps = [run_step(step, repo, binaries, seed, extra) for step in parity_cases.cases()[name]]
     files = {}
     for path in sorted(repo.rglob('*')):
         relative = path.relative_to(repo)
@@ -104,7 +107,7 @@ def main():
         key = hashlib.sha1(json.dumps([version, parity_cases.cases()[name]]).encode()).hexdigest()[:16]
         path = cache / f'{name}.{key}.json'
         if not path.exists():
-            path.write_text(json.dumps(run_case(name, PYTHON)))
+            path.write_text(json.dumps(run_case(name, PYTHON_EXTRAS if name.startswith('extras_') else PYTHON)))
         return json.loads(path.read_text())
 
     def check(name):

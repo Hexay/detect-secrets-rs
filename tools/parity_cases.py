@@ -169,5 +169,55 @@ def audits():
     return out
 
 
+def extras():
+    """Run against an upstream that has the word_list and gibberish extras installed."""
+    words = ['--word-list', 'upstream/word_list.txt']
+    model = ['--gibberish-model', 'made/tiny.model']
+    rescan = scan('-n', '--baseline', BASELINE)
+    out = {
+        'plain': [scan('-n')], 'words': [scan('-n', *words)], 'words_missing': [scan('-n', '--word-list', 'nope')],
+        'words_empty': [scan('-n', '--word-list', 'made/empty.txt')],
+        'limit': [scan('-n', '--gibberish-limit', '2.5')], 'limit_0': [scan('-n', '--gibberish-limit', '0')],
+        'model': [scan('-n', *model)], 'model_bad': [scan('-n', '--gibberish-model', 'made/clean.txt')],
+        'rescan': [scan('-n', *words, *model, to=BASELINE), rescan],
+        'rescan_changed_words': [scan('-n', *words, to=BASELINE), edit('upstream/word_list.txt', 'TESTPASS', '2b00042f'), rescan],
+        'rescan_changed_model': [scan('-n', *model, to=BASELINE), edit('made/tiny.model', '3', '4'), rescan],
+        'string': [scan('-n', *words, '--string', 'password = "hunter2hunter2"')], 'help': [scan('--help')],
+        'hook': [hook('-n', *words, *HOOK_FILES)],
+        'label': [scan('-n', *words, to=BASELINE), audit(BASELINE, stdin='y\nq\n')],
+        'diff': [scan('-n', *words, to=BASELINE), scan('-n', 'made', to='new.json'),
+                 audit('--diff', BASELINE, 'new.json', stdin='s\n' * 500)],
+    }
+    return {f'extras_{name}': steps for name, steps in out.items()}
+
+
+def custom():
+    """Python plugins and filters, which the port hands over to upstream."""
+    plugin = ['-p', 'upstream/../made/plugin.py']
+    keep = '--filter', 'made/filters.py::is_short'
+    old = edit(BASELINE, '"version": "1.5.0"', '"version": "1.5.0" ')
+    return {
+        'custom_plugin': [scan('-n', *plugin, 'made')],
+        'custom_plugin_list': [scan('-n', *plugin, '--list-all-plugins')],
+        'custom_filter': [scan('-n', *keep, 'made')], 'custom_filter_module': [scan('-n', '-f', 'os.path.isfile', 'made')],
+        'custom_filter_no_module': [scan('-n', '-f', 'no_such_module.fn', 'made')],
+        'custom_rescan': [scan('-n', *plugin, *keep, to=BASELINE), old, scan('-n', '--baseline', BASELINE)],
+        'custom_audit': [scan('-n', *plugin, to=BASELINE), audit(BASELINE, stdin='y\nq\n')],
+        'custom_hook': [hook('-n', *plugin, *HOOK_FILES)],
+    }
+
+
+def offline():
+    """Verification stays on, but the network is unreachable, so every secret is unverified."""
+    return {
+        'offline_scan': [scan('made', 'upstream')], 'offline_only_verified': [scan('--only-verified', 'made', 'upstream')],
+        'offline_hook': [hook(*HOOK_FILES)], 'offline_string': [scan('--string', 'AKIAIOSFODNN7EXAMPLZ')],
+        'offline_string_slack': [scan('--string', 'xoxb-123456789012-abcdefabcdef')],
+        'offline_string_only_verified': [scan('--only-verified', '--string', 'xoxb-123456789012-abcdefabcdef')],
+        'offline_rescan': [scan('made', to=BASELINE), scan('--baseline', BASELINE, 'made')],
+        'offline_report': [scan('made', to=BASELINE), audit('--report', BASELINE)],
+    }
+
+
 def cases():
-    return {**scans(), **baselines(), **hooks(), **audits()}
+    return {**scans(), **baselines(), **hooks(), **audits(), **extras(), **custom(), **offline()}
