@@ -1,8 +1,12 @@
 //! `plugins.keyword`: values assigned to secret-sounding names.
 
+use std::sync::LazyLock;
+
+use aho_corasick::AhoCorasick;
 use pycompat::json::Value;
 use pyre::{IGNORECASE, Regex};
 
+use super::prefilter::{SECRET_NAMES, acts_as_ascii};
 use crate::crash::{Result, Stop, crash};
 use crate::filetype::FileType;
 use crate::lazy_regex::LazyRegex;
@@ -20,17 +24,54 @@ struct Rule {
     group: usize,
     /// Every match contains at least one byte of each set.
     needs: &'static [&'static [u8]],
+    /// Matches begin with a name from the denylist.
+    starts_with_name: bool,
+}
+
+/// Where names from the denylist begin in a line, in order.
+struct NameStarts<'l> {
+    line: &'l str,
+    /// `None` if characters that fold onto ASCII could spell a name differently.
+    starts: Option<Vec<usize>>,
+}
+
+impl<'l> NameStarts<'l> {
+    fn find(line: &'l str) -> Self {
+        static NAMES: LazyLock<AhoCorasick> = LazyLock::new(|| {
+            AhoCorasick::builder().ascii_case_insensitive(true).build(SECRET_NAMES).expect("a small set of names")
+        });
+        if !line.is_ascii() && line.chars().any(acts_as_ascii) {
+            return NameStarts { line, starts: None };
+        }
+        let mut starts: Vec<usize> = NAMES.find_overlapping_iter(line).map(|m| m.start()).collect();
+        starts.sort_unstable();
+        starts.dedup();
+        NameStarts { line, starts: Some(starts) }
+    }
 }
 
 impl Rule {
     fn new(pattern: String, flags: u32, group: usize, needs: &'static [&'static [u8]]) -> Self {
-        Rule { regex: LazyRegex::new(pattern, flags), group, needs }
+        let starts_with_name = pattern.starts_with(&format!("({DENYLIST})"));
+        Rule { regex: LazyRegex::new(pattern, flags), group, needs, starts_with_name }
     }
 
-    fn find<'l>(&self, line: &'l str) -> Option<&'l str> {
+    fn find<'l>(&self, names: &NameStarts<'l>) -> Option<&'l str> {
+        let line = names.line;
         if !self.needs.iter().all(|set| line.bytes().any(|b| set.contains(&b))) {
             return None;
         }
+        match &names.starts {
+            // No lookbehind or anchor in these patterns, so matching a suffix is the same as matching in place.
+            Some(starts) if self.starts_with_name => starts.iter().find_map(|&start| {
+                let rest = &line[start..];
+                Some(self.regex.match_start(rest)?.text(rest, self.group))
+            }),
+            _ => self.search(line),
+        }
+    }
+
+    fn search<'l>(&self, line: &'l str) -> Option<&'l str> {
         Some(self.regex.search(line)?.text(line, self.group))
     }
 }
@@ -90,18 +131,28 @@ impl Keyword {
         self.exclude.as_ref().map_or("", Regex::pattern)
     }
 
-    pub fn analyze<'l>(&self, filetype: FileType, line: &'l str, out: &mut Vec<&'l str>) {
-        let rules = match filetype {
+    fn rules(&self, filetype: FileType) -> &[Rule] {
+        match filetype {
             FileType::Yaml | FileType::Config => &self.config,
             FileType::Go => &self.golang,
             FileType::CommonC => &self.common_c,
             FileType::CPlusPlus => &self.c_plus_plus,
             _ => &self.quotes_required,
-        };
+        }
+    }
+
+    pub fn analyze<'l>(&self, filetype: FileType, line: &'l str, out: &mut Vec<&'l str>) {
         if self.exclude.as_ref().is_some_and(|e| e.is_match(line)) {
             return;
         }
-        out.extend(rules.iter().filter_map(|rule| rule.find(line)));
+        let names = NameStarts::find(line);
+        out.extend(self.rules(filetype).iter().filter_map(|rule| rule.find(&names)));
+    }
+
+    /// `analyze` without shortcuts, to check them against.
+    #[cfg(test)]
+    pub fn analyze_plainly<'l>(&self, filetype: FileType, line: &'l str) -> Vec<&'l str> {
+        self.rules(filetype).iter().filter_map(|rule| rule.search(line)).collect()
     }
 }
 

@@ -1,6 +1,6 @@
 //! `core.scan`: running plugins and filters over the lines of one file.
 
-use pycompat::text::{decode_text, readlines, rstrip};
+use pycompat::text::{readlines, rstrip};
 
 use crate::crash::{Result, Stop};
 use crate::filetype::{self, FileType};
@@ -211,12 +211,12 @@ impl Engine {
 
 /// `open(filename).read()`; unreadable and non-UTF-8 files are skipped.
 pub fn read_text(filename: &str) -> Option<String> {
-    let Ok(bytes) = std::fs::read(filename) else {
+    let Ok(text) = pycompat::text::read_text(filename) else {
         log::warning("scan", &format!("Unable to open file: {filename}"));
         return None;
     };
     log::info("scan", || format!("Checking file: {filename}"));
-    decode_text(bytes)
+    text
 }
 
 /// `get_transformed_file`: `None` means the raw lines should be used.

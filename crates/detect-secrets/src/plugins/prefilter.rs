@@ -23,6 +23,39 @@ struct Requirement {
 
 const ANY: Requirement = Requirement { plugin: "", exact: &[], ignoring_case: &[], min_run: 0, also: |_| true };
 
+/// Every spelling of the names in `keyword::DENYLIST`; one is cut short before its non-ASCII letter.
+pub const SECRET_NAMES: &[&str] = &[
+    "apikey",
+    "api_key",
+    "authkey",
+    "auth_key",
+    "servicekey",
+    "service_key",
+    "accountkey",
+    "account_key",
+    "dbkey",
+    "db_key",
+    "databasekey",
+    "database_key",
+    "privkey",
+    "priv_key",
+    "privatekey",
+    "private_key",
+    "clientkey",
+    "client_key",
+    "dbpass",
+    "db_pass",
+    "databasepass",
+    "database_pass",
+    "keypass",
+    "key_pass",
+    "password",
+    "passwd",
+    "pwd",
+    "secret",
+    "contrase",
+];
+
 const REQUIREMENTS: &[Requirement] = &[
     Requirement {
         plugin: "ArtifactoryDetector",
@@ -67,41 +100,7 @@ const REQUIREMENTS: &[Requirement] = &[
     Requirement { plugin: "IbmCosHmacDetector", ignoring_case: &["secret"], min_run: 48, ..ANY },
     Requirement { plugin: "IPPublicDetector", also: has_dotted_quad, ..ANY },
     Requirement { plugin: "JwtTokenDetector", exact: &["eyJ"], ..ANY },
-    Requirement {
-        plugin: "KeywordDetector",
-        ignoring_case: &[
-            "apikey",
-            "api_key",
-            "authkey",
-            "auth_key",
-            "servicekey",
-            "service_key",
-            "accountkey",
-            "account_key",
-            "dbkey",
-            "db_key",
-            "databasekey",
-            "database_key",
-            "privkey",
-            "priv_key",
-            "privatekey",
-            "private_key",
-            "clientkey",
-            "client_key",
-            "dbpass",
-            "db_pass",
-            "databasepass",
-            "database_pass",
-            "keypass",
-            "key_pass",
-            "password",
-            "passwd",
-            "pwd",
-            "secret",
-            "contrase",
-        ],
-        ..ANY
-    },
+    Requirement { plugin: "KeywordDetector", ignoring_case: SECRET_NAMES, ..ANY },
     Requirement {
         plugin: "MailchimpDetector",
         exact: &["-us0", "-us1", "-us2", "-us3", "-us4", "-us5", "-us6", "-us7", "-us8", "-us9"],
@@ -122,7 +121,7 @@ const REQUIREMENTS: &[Requirement] = &[
 ];
 
 /// Whether a non-ASCII character can stand in for an ASCII one: dotted and dotless i, long s, Kelvin sign, digits.
-fn acts_as_ascii(c: char) -> bool {
+pub fn acts_as_ascii(c: char) -> bool {
     !c.is_ascii() && (matches!(c, '\u{130}' | '\u{131}' | '\u{17f}' | '\u{212a}') || c.is_numeric())
 }
 
@@ -253,12 +252,25 @@ mod tests {
 
     use super::*;
     use crate::filetype::FileType;
+    use crate::plugins::keyword::Keyword;
     use crate::plugins::{BUILTIN, build};
+
+    /// Compares the shortcuts inside the keyword plugin with running each regex on its own.
+    fn check_keywords(keyword: &Keyword, line: &str) {
+        for filetype in FILETYPES {
+            let mut found = Vec::new();
+            keyword.analyze(filetype, line, &mut found);
+            assert_eq!(found, keyword.analyze_plainly(filetype, line), "{line:?}");
+        }
+    }
+
+    const FILETYPES: [FileType; 5] =
+        [FileType::Other, FileType::Yaml, FileType::Go, FileType::CommonC, FileType::CPlusPlus];
 
     fn check(plugins: &[Plugin], prefilter: &Prefilter, line: &str) {
         let candidates = prefilter.candidates(line);
         for i in bits(prefilter.all & !candidates) {
-            for filetype in [FileType::Other, FileType::Yaml, FileType::Go, FileType::CommonC, FileType::CPlusPlus] {
+            for filetype in FILETYPES {
                 let found = plugins[i].analyze_line(filetype, line, false);
                 assert!(found.is_empty(), "{} skipped {line:?}", plugins[i].name());
                 if plugins[i].name() != "KeywordDetector" {
@@ -290,11 +302,17 @@ mod tests {
     fn skipped_plugins_find_nothing() {
         let plugins = all_plugins();
         let prefilter = Prefilter::new(&plugins);
+        let keyword_index = plugins.iter().position(|p| p.name() == "KeywordDetector").unwrap();
         let list = std::fs::read_to_string(std::env::var("PREFILTER_FILES").unwrap()).unwrap();
+        let keyword = Keyword::new(None).unwrap();
         let mut count = 0;
         for text in list.lines().filter_map(|path| decode_text(std::fs::read(path).ok()?)) {
             for line in readlines(&text) {
-                check(&plugins, &prefilter, rstrip(line));
+                let line = rstrip(line);
+                check(&plugins, &prefilter, line);
+                if prefilter.candidates(line) & 1 << keyword_index != 0 {
+                    check_keywords(&keyword, line);
+                }
                 count += 1;
             }
         }
