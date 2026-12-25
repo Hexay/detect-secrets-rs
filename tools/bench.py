@@ -1,19 +1,24 @@
 """CPU time, wall time and peak memory of Python and the port, counting all worker processes.
 
-    bench.py REPO... [--cores N]
+    bench.py REPO... [--cores N] [--runs N] [--save docs/benchmark.json]
 
-CPU comes from `perf stat`, which follows children. Memory is the highest sampled sum of proportional set sizes.
+Each value is the median of the runs. CPU comes from `perf stat`, which follows children. Memory is the highest
+sampled sum of proportional set sizes.
 """
 import argparse
+import json
 import os
+import statistics
 import subprocess
 import tempfile
+import threading
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-CORPUS = Path('/srv/agents/work/r3/clones')
+from corpus import CORPUS, ROOT
+
 PROGRAMS = {'python': ROOT / 'oracle/venv-plain/bin/detect-secrets', 'rust': ROOT / 'target/release/detect-secrets'}
+SAMPLE_EVERY = {'python': 0.1, 'rust': 0.002}
 
 
 def descendants(root):
@@ -27,8 +32,9 @@ def descendants(root):
             children.setdefault(int(stat.rsplit(')', 1)[1].split()[1]), []).append(int(entry.name))
     pending, out = [root], []
     while pending:
-        out += children.get(pending[-1], [])
-        pending += children.get(pending.pop(), [])
+        found = children.get(pending.pop(), [])
+        out += found
+        pending += found
     return out
 
 
@@ -43,31 +49,48 @@ def memory(pids):
     return total
 
 
-def measure(program, repo, cores):
+def measure(name, repo, cores):
+    peaks, done = [0], threading.Event()
+
+    def sample():
+        while not done.wait(SAMPLE_EVERY[name]):
+            peaks.append(memory(descendants(process.pid)))
+
     with tempfile.NamedTemporaryFile('r') as report:
-        command = ['perf', 'stat', '-x', ',', '-e', 'task-clock:u', '-o', report.name, program, '-c', str(cores), 'scan', '-n']
+        perf = ['perf', 'stat', '-x', ',', '-e', 'task-clock:u', '-o', report.name]
         start = time.monotonic()
-        process = subprocess.Popen(command, cwd=repo, stdout=subprocess.DEVNULL)
-        peak = 0
-        while process.poll() is None:
-            peak = max(peak, memory(descendants(process.pid)))
-            time.sleep(0.002 if program == PROGRAMS['rust'] else 0.1)
+        process = subprocess.Popen([*perf, PROGRAMS[name], '-c', str(cores), 'scan', '--no-verify'], cwd=repo,
+                                   stdout=subprocess.DEVNULL)
+        sampler = threading.Thread(target=sample)
+        sampler.start()
+        code = process.wait()
         wall = time.monotonic() - start
+        done.set()
+        sampler.join()
+        assert code == 0, (name, repo, code)
         cpu = next(float(line.split(',')[0]) for line in report if 'task-clock' in line) / 1000
-    return cpu, wall, peak / 1024
+    return cpu, wall, max(peaks) / 1024
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('repos', nargs='+')
     parser.add_argument('--cores', type=int, default=4)
+    parser.add_argument('--runs', type=int, default=3)
+    parser.add_argument('--save', type=Path)
     args = parser.parse_args()
+    rows = []
     for repo in args.repos:
-        results = {name: measure(program, CORPUS / repo, args.cores) for name, program in PROGRAMS.items()}
-        for name, (cpu, wall, peak) in results.items():
-            print(f'{repo:32} {name:7} cpu {cpu:8.2f} s  wall {wall:7.2f} s  memory {peak:6.1f} MB', flush=True)
-        ratios = [a / b if b else float('inf') for a, b in zip(results['python'], results['rust'])]
-        print(f'{"":32} ratio   cpu {ratios[0]:7.0f}x   wall {ratios[1]:6.0f}x   memory {ratios[2]:5.1f}x', flush=True)
+        row = {'repo': repo}
+        for name in PROGRAMS:
+            runs = [measure(name, CORPUS / repo, args.cores) for _ in range(args.runs)]
+            cpu, wall, peak = (statistics.median(values) for values in zip(*runs))
+            row[name] = {'cpu_s': round(cpu, 3), 'wall_s': round(wall, 3), 'memory_mb': round(peak, 1)}
+            walls = ' '.join(f'{run[1]:.3f}' for run in runs)
+            print(f'{repo:32} {name:7} cpu {cpu:8.2f} s  wall {wall:7.3f} s  memory {peak:6.1f} MB  walls {walls}', flush=True)
+        rows.append(row)
+    if args.save:
+        args.save.write_text(json.dumps({'cores': args.cores, 'runs': args.runs, 'results': rows}, indent=2) + '\n')
 
 
 main()

@@ -19,8 +19,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-CORPUS = Path('/srv/agents/work/r3/clones')
+from corpus import CORPUS, ROOT
+
 CACHE = ROOT / 'work' / 'oracle'
 PYTHON = ROOT / 'oracle/venv-plain/bin/detect-secrets'
 ARGUMENTS = ['scan', '--no-verify']

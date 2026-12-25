@@ -5,7 +5,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-CORPUS = Path('/srv/agents/work/r3/clones')
+from corpus import CORPUS, UPSTREAM
 SUFFIXES = ['.py', '.js', '.java', '.go', '.c', '.cpp', '.yaml', '.yml', '.ini', '.cfg', '.conf', '.properties', '.json',
             '.md', '.sh', '.php', '.rb', '.ts', '.html', '.xml', '.toml', '.tf', '.env', '.cs', '.m', '.txt', '']
 PER_SUFFIX = 4
@@ -112,7 +112,7 @@ def build(target):
         return version
     shutil.rmtree(target, ignore_errors=True)
     (target / 'sampled').mkdir(parents=True)
-    shutil.copytree(CORPUS / 'Yelp-detect-secrets/test_data', target / 'upstream')
+    shutil.copytree(UPSTREAM / 'test_data', target / 'upstream')
     (target / 'made').mkdir()
     for name, content in MADE.items():
         (target / 'made' / name).write_bytes(content if isinstance(content, bytes) else content.encode())

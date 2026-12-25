@@ -1,0 +1,84 @@
+{
+  "cores": 4,
+  "runs": 3,
+  "results": [
+    {
+      "repo": "Lightning-AI-torchmetrics",
+      "python": {
+        "cpu_s": 17.413,
+        "wall_s": 4.498,
+        "memory_mb": 91.0
+      },
+      "rust": {
+        "cpu_s": 0.043,
+        "wall_s": 0.022,
+        "memory_mb": 4.0
+      }
+    },
+    {
+      "repo": "MultiQC-MultiQC",
+      "python": {
+        "cpu_s": 48.345,
+        "wall_s": 24.552,
+        "memory_mb": 171.6
+      },
+      "rust": {
+        "cpu_s": 0.269,
+        "wall_s": 0.14,
+        "memory_mb": 21.0
+      }
+    },
+    {
+      "repo": "Shopify-tapioca",
+      "python": {
+        "cpu_s": 65.43,
+        "wall_s": 19.079,
+        "memory_mb": 157.9
+      },
+      "rust": {
+        "cpu_s": 0.123,
+        "wall_s": 0.112,
+        "memory_mb": 10.7
+      }
+    },
+    {
+      "repo": "DataDog-dd-trace-js",
+      "python": {
+        "cpu_s": 121.637,
+        "wall_s": 32.249,
+        "memory_mb": 139.5
+      },
+      "rust": {
+        "cpu_s": 0.379,
+        "wall_s": 0.133,
+        "memory_mb": 9.5
+      }
+    },
+    {
+      "repo": "mozilla-pdf.js",
+      "python": {
+        "cpu_s": 114.246,
+        "wall_s": 47.357,
+        "memory_mb": 301.3
+      },
+      "rust": {
+        "cpu_s": 0.455,
+        "wall_s": 0.403,
+        "memory_mb": 24.1
+      }
+    },
+    {
+      "repo": "docling-project-docling-core",
+      "python": {
+        "cpu_s": 236.381,
+        "wall_s": 64.97,
+        "memory_mb": 367.4
+      },
+      "rust": {
+        "cpu_s": 3.232,
+        "wall_s": 1.217,
+        "memory_mb": 48.7
+      }
+    }
+  ]
+}

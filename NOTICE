@@ -3,8 +3,8 @@ under the Apache License 2.0. See LICENSE. crates/detect-secrets/src/filters/rfc
 
 It also contains code derived from:
 
-- CPython (https://github.com/python/cpython), Copyright Python Software Foundation, under the PSF License Version 2:
-  crates/pycompat, crates/pyre, crates/pyargparse and crates/pyini.
+- CPython (https://github.com/python/cpython), Copyright Python Software Foundation, under the PSF License Version 2
+  in licenses/PSF.txt: crates/pycompat, crates/pyre, crates/pyargparse and crates/pyini.
 - PyYAML (https://github.com/yaml/pyyaml), Copyright (c) 2017-2021 Ingy dot Net, Copyright (c) 2006-2016 Kirill Simonov,
   under the MIT License below: crates/pyyaml.
 - Bandit (https://github.com/PyCQA/bandit), Copyright (c) 2014 Hewlett-Packard Development Company, L.P., under the MIT

@@ -15,13 +15,14 @@ import sys
 from collections import Counter
 from multiprocessing import Pool
 
+from corpus import UPSTREAM
 from detect_secrets.transformers.config import _parse_file
 
 INI_NAME = re.compile(
     r'(\.(ini|cfg|conf|cnf|cf|toml|properties|env\w*|desktop|service|editorconfig|gitconfig|npmrc|pypirc|'
     r'coveragerc|flake8|pylintrc|gitmodules|repo|po|url|inf|reg|example)|/config|rc|\.env\..*)$',
 )
-CONFIG_TEST = '/srv/agents/work/r3/clones/Yelp-detect-secrets/tests/transformers/config_transformer_test.py'
+CONFIG_TEST = UPSTREAM / 'tests/transformers/config_transformer_test.py'
 SNIPPETS = [
     '\n', ' ', '\t', '=', ':', ' = ', '[', ']', '[a]\n', '[DEFAULT]\n', '[global]\n', '#', ';', '%', '%%', '%(a)s',
     '%(', ')s', '"', "'", 'a = b\n', 'a=\n  b\n  c\n', '  ', '\n\n', '\x0b', '\x0c', '\x1c', '\x85', '\u2028',

@@ -1,54 +1,97 @@
 # detect-secrets-rs
 
-A Rust port of [Yelp detect-secrets](https://github.com/Yelp/detect-secrets) 1.5.0. It provides the same two programs,
-`detect-secrets` and `detect-secrets-hook`, with the same options, output, exit codes and `.secrets.baseline` files.
+[![test](https://github.com/Hexay/detect-secrets-rs/actions/workflows/test.yml/badge.svg)](https://github.com/Hexay/detect-secrets-rs/actions/workflows/test.yml)
 
-The reference is detect-secrets 1.5.0 from PyPI on CPython 3.14.4 (Unicode 16) with PyYAML 6.0.5 on Linux.
+A fast, drop-in Rust port of [Yelp's detect-secrets](https://github.com/Yelp/detect-secrets) 1.5.0. It has the same
+commands, options and output, and reads and writes the same `.secrets.baseline` files.
 
-## Build
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/benchmark-dark.svg">
+  <img alt="Scan time and peak memory on six repositories. Python takes 4.5 to 65 seconds and 91 to 367 MB; Rust takes 0.02 to 1.2 seconds and 4 to 49 MB." src="docs/benchmark-light.svg">
+</picture>
 
-    cargo build --release -p detect-secrets
+- **Scans are 53–242x faster** and use 8–23x less memory on these six repositories.
+- **The pre-commit hook takes 0.6 ms** on one small file, instead of 98 ms.
+- **Output is identical** to Python's on 133 open-source repositories (218,185 files, 69,949 findings), apart from the
+  timestamp.
 
-Use a glibc target. Entropy is compared with a limit, so `ln` has to round the way it does for Python.
+<sub>Median of 3 runs with 4 worker processes or threads, `scan --no-verify`, Ryzen 7 9700X, CPython 3.14. The machine was
+busy with other work, so treat the ratios as approximate. [Data](docs/benchmark.json)</sub>
 
-## Differences from upstream
+## Install
 
-- **Crashes.** Where upstream dies with a traceback, the port prints one line to stderr. Exit code and stdout match.
-- **Custom plugins and filters** (`-p`, `-f`, or a baseline that names them) are Python code. The port then runs upstream
-  instead, using `python3` or the interpreter in `DETECT_SECRETS_PYTHON`, which must have detect-secrets 1.5.0.
-- **Optional extras.** Upstream enables `--word-list` and the gibberish filter when `pyahocorasick` and
-  `gibberish-detector` are installed. Here, set `DETECT_SECRETS_EXTRAS=word_list,gibberish`.
-- **Random upstream output.** `scan --string` shows one of several values that a plugin finds, chosen by Python's hash
-  seed. The port always shows the last one. The order of filters in `-v` logs is similarly arbitrary.
-- **Verification** sends each request once; upstream repeats it. TLS roots come from Mozilla's list, and
-  `REQUESTS_CA_BUNDLE` and `.netrc` are ignored. Only the requests and verdicts are tested, never a live service.
-- **Text that is not Unicode.** Lone surrogates and command-line arguments that are not UTF-8 are not preserved.
-- **Regexes** given as options support Python's syntax except `\N{NAME}`.
-- **Recursive YAML** such as `&a [*a]` makes upstream loop forever. The port stops with an error.
+    cargo install --git https://github.com/Hexay/detect-secrets-rs detect-secrets
 
-## Layout
+This installs `detect-secrets` and `detect-secrets-hook`, the same names that the Python package uses. It is tested on
+Linux with glibc only.
+
+## Use
+
+    detect-secrets scan > .secrets.baseline
+    detect-secrets audit .secrets.baseline
+    git diff --staged --name-only -z | xargs -0 detect-secrets-hook --baseline .secrets.baseline
+
+As with the original, a scan checks some of the secrets it finds against the service they belong to. Add `--no-verify`
+to stay offline.
+
+With [pre-commit](https://pre-commit.com):
+
+```yaml
+- repo: local
+  hooks:
+    - id: detect-secrets
+      name: Detect secrets
+      entry: detect-secrets-hook --baseline .secrets.baseline
+      language: system
+```
+
+The [original documentation](https://github.com/Yelp/detect-secrets#readme) covers everything else.
+
+## Differences from the original
+
+- **Custom plugins and filters** are Python code, so those runs are handed to the original. That needs detect-secrets
+  1.5.0 installed for `python3`, or for the interpreter named in `DETECT_SECRETS_PYTHON`.
+- **Word list and gibberish filters** are enabled with `DETECT_SECRETS_EXTRAS=word_list,gibberish`, not by installing
+  packages.
+- **Verification** has not been tested against live services, only against the requests that the original builds. It
+  ignores `REQUESTS_CA_BUNDLE` and `.netrc`.
+- **Crashes** print one line instead of a traceback, with the same exit code.
+- **`scan --string`** can find several values with one plugin. The original shows one at random; this shows the last.
+- **Rare input:** `\N{NAME}` in regexes and arguments that are not UTF-8 are unsupported. Recursive YAML, which hangs
+  the original, stops with an error.
+
+## How it works
+
+The output can only match if Python's own behaviour does, so the workspace includes ports of the parts that
+detect-secrets relies on.
 
 | Crate | Port of |
 |---|---|
-| `pycompat` | `str`, `json`, `os.path` and float formatting |
-| `pyre` | `re` |
-| `pyargparse` | `argparse` and `textwrap` |
-| `pyini`, `pyyaml` | `configparser` and PyYAML, each with the upstream transformer built on it |
 | `detect-secrets` | detect-secrets |
+| `pyre` | `re` |
+| `pyargparse` | `argparse` |
+| `pyini`, `pyyaml` | `configparser` and PyYAML |
+| `pycompat` | `str`, `json`, `os.path` and float formatting |
 
-`plugins/prefilter.rs` is why scans are fast: it finds the text that each plugin's matches must contain, in one pass over
-the line, and only runs the plugins that are left.
+Most of the speed comes from [one pass over each line](crates/detect-secrets/src/plugins/prefilter.rs) that rules out
+the detectors that cannot match it.
 
-## Checking parity
+## Development
 
-`oracle/venv-plain` holds `detect-secrets==1.5.0`; `oracle/venv` adds `pyahocorasick` and `gibberish-detector`.
+    cargo test --workspace
+
+The parity tools compare the port with Python. They need `detect-secrets==1.5.0` in a virtual environment at
+`oracle/venv-plain`, a second one at `oracle/venv` that adds `pyahocorasick` and `gibberish-detector`, and repositories
+to scan in `work/corpus` or `DETECT_SECRETS_CORPUS`, including `Yelp-detect-secrets`.
 
 | Command | Compares |
 |---|---|
-| `tools/parity_options.py oracle`, then `compare` | options, hook, baselines and audit on a fixture |
-| `tools/parity_corpus.py oracle`, then `compare` | full scans of every repository in the corpus |
-| `tools/parity_corpus.py self --reference BINARY` | the port with an older build of itself |
-| `tools/{pyre_fuzz,pyyaml_diff,pyini_diff,argparse_diff}.py` | each ported library with Python's |
-| `cargo test -p detect-secrets -- --ignored` | the prefilter with unfiltered plugins; see `prefilter.rs` |
+| `tools/parity_corpus.py oracle`, then `compare` | full scans of every repository |
+| `tools/parity_options.py oracle`, then `compare` | options, hook, baselines and audit |
+| `tools/{pyre_fuzz,pyyaml_diff,pyini_diff,argparse_diff}.py` | each library port, with real and random input |
+| `tools/bench.py`, then `tools/chart.py` | speed and memory, and redraws the chart |
 
-`tools/bench.py REPO...` measures CPU, wall time and memory for both programs, workers included.
+## License
+
+[Apache 2.0](LICENSE), like the original. [NOTICE](NOTICE) lists the other projects this derives from. This is an
+unofficial port and is not affiliated with Yelp.
