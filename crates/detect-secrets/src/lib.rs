@@ -12,6 +12,7 @@ mod files;
 mod filetype;
 mod filters;
 pub mod hook;
+mod lazy_regex;
 mod log;
 mod plugins;
 mod scan;

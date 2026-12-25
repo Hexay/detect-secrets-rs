@@ -1,9 +1,10 @@
 //! Rules out plugins that cannot match a line, from text and run lengths that every match must contain.
 //!
-//! Requirements only hold for ASCII lines: `re` folds some non-ASCII letters onto ASCII ones, and `\d` accepts digits
-//! of other scripts. Such lines go to every plugin.
+//! Requirements are written in ASCII, but `re` folds some other letters onto ASCII ones, and `\d` accepts digits of
+//! other scripts. Lines with such characters go to every plugin.
 
 use aho_corasick::{AhoCorasick, MatchKind};
+use memchr::{memchr_iter, memchr2};
 
 use super::Plugin;
 
@@ -65,7 +66,7 @@ const REQUIREMENTS: &[Requirement] = &[
         ..ANY
     },
     Requirement { plugin: "IbmCosHmacDetector", ignoring_case: &["secret"], min_run: 48, ..ANY },
-    Requirement { plugin: "IPPublicDetector", also: has_digits_around_dot, ..ANY },
+    Requirement { plugin: "IPPublicDetector", also: has_dotted_quad, ..ANY },
     Requirement { plugin: "JwtTokenDetector", exact: &["eyJ"], ..ANY },
     Requirement {
         plugin: "KeywordDetector",
@@ -73,7 +74,7 @@ const REQUIREMENTS: &[Requirement] = &[
             "apikey", "api_key", "authkey", "auth_key", "servicekey", "service_key", "accountkey", "account_key",
             "dbkey", "db_key", "databasekey", "database_key", "privkey", "priv_key", "privatekey", "private_key",
             "clientkey", "client_key", "dbpass", "db_pass", "databasepass", "database_pass", "keypass", "key_pass",
-            "password", "passwd", "pwd", "secret", "contrasena",
+            "password", "passwd", "pwd", "secret", "contrase",
         ],
         ..ANY
     },
@@ -91,20 +92,37 @@ const REQUIREMENTS: &[Requirement] = &[
     Requirement { plugin: "TwilioKeyDetector", exact: &["AC", "SK"], min_run: 34, ..ANY },
 ];
 
+/// Whether a non-ASCII character can stand in for an ASCII one: dotted and dotless i, long s, Kelvin sign, digits.
+fn acts_as_ascii(c: char) -> bool {
+    !c.is_ascii() && (matches!(c, '\u{130}' | '\u{131}' | '\u{17f}' | '\u{212a}') || c.is_numeric())
+}
+
 fn has_quotes(line: &[u8]) -> bool {
-    line.iter().any(|b| matches!(b, b'"' | b'\''))
+    memchr2(b'"', b'\'', line).is_some()
 }
 
 fn has_dots_around_six(line: &[u8]) -> bool {
-    line.windows(8).any(|w| w[0] == b'.' && w[7] == b'.')
+    memchr_iter(b'.', line).any(|i| line.get(i + 7) == Some(&b'.'))
 }
 
-fn has_digits_around_dot(line: &[u8]) -> bool {
-    line.windows(3).any(|w| w[1] == b'.' && w[0].is_ascii_digit() && w[2].is_ascii_digit())
+/// Four numbers of up to three digits; the first one may be the end of a longer number.
+fn has_dotted_quad(line: &[u8]) -> bool {
+    let digits = |start: usize| line[start..].iter().take(4).take_while(|b| b.is_ascii_digit()).count();
+    memchr_iter(b'.', line).any(|dot| {
+        if dot == 0 || !line[dot - 1].is_ascii_digit() {
+            return false;
+        }
+        let second_dot = dot + 1 + digits(dot + 1);
+        if line.get(second_dot) != Some(&b'.') {
+            return false;
+        }
+        let third_dot = second_dot + 1 + digits(second_dot + 1);
+        line.get(third_dot) == Some(&b'.') && line.get(third_dot + 1).is_some_and(u8::is_ascii_digit)
+    })
 }
 
 fn has_digit_before_colon(line: &[u8]) -> bool {
-    line.windows(2).any(|w| w[1] == b':' && w[0].is_ascii_digit())
+    memchr_iter(b':', line).any(|i| i > 0 && line[i - 1].is_ascii_digit())
 }
 
 fn longest_run(line: &[u8]) -> usize {
@@ -160,7 +178,7 @@ impl Prefilter {
 
     /// The plugins that may find something in `line`.
     pub fn candidates(&self, line: &str) -> Mask {
-        if !line.is_ascii() {
+        if !line.is_ascii() && line.chars().any(acts_as_ascii) {
             return self.all;
         }
         let bytes = line.as_bytes();
@@ -174,9 +192,9 @@ impl Prefilter {
         let mut run = None;
         for i in bits(candidates) {
             let requirement = self.requirements[i];
-            let is_long_enough =
-                requirement.min_run == 0 || *run.get_or_insert_with(|| longest_run(bytes)) >= requirement.min_run;
-            if !is_long_enough || !(requirement.also)(bytes) {
+            let mut is_long_enough =
+                || requirement.min_run == 0 || *run.get_or_insert_with(|| longest_run(bytes)) >= requirement.min_run;
+            if bytes.len() < requirement.min_run || !(requirement.also)(bytes) || !is_long_enough() {
                 candidates &= !(1 << i);
             }
         }
@@ -221,6 +239,16 @@ mod tests {
         let mut config = Object::new();
         BUILTIN.iter().for_each(|spec| config.insert(spec.name, Object::new()));
         build(&config).unwrap()
+    }
+
+    #[test]
+    fn knows_every_character_that_acts_as_ascii() {
+        let folded = pyre::Regex::new(r"[\x00-\x7f]", pyre::IGNORECASE).unwrap();
+        let digit = pyre::Regex::new(r"\d", 0).unwrap();
+        for c in ('\u{80}'..=char::MAX).filter(|&c| !acts_as_ascii(c)) {
+            let text = c.to_string();
+            assert!(!folded.is_match(&text) && !digit.is_match(&text), "{c:?}");
+        }
     }
 
     /// Lists files in `PREFILTER_FILES`, one path per line, and checks every line of them.

@@ -3,7 +3,9 @@
 use std::sync::LazyLock;
 
 use pycompat::path::{basename, extension};
-use pyre::{IGNORECASE, Regex};
+use pyre::IGNORECASE;
+
+use crate::lazy_regex::LazyRegex;
 
 const SEQUENCES: [&str; 6] = [
     "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/",
@@ -52,8 +54,8 @@ pub fn is_potential_uuid(secret: &str) -> bool {
     secret.as_bytes().windows(36).any(is_uuid)
 }
 
-pub fn id_regex() -> Regex {
-    Regex::new(r"(^(id|myid|userid)|_id)s?[^a-z0-9]", IGNORECASE).expect("built-in regex")
+pub fn id_regex() -> LazyRegex {
+    LazyRegex::new(r"(^(id|myid|userid)|_id)s?[^a-z0-9]", IGNORECASE)
 }
 
 pub fn is_non_text_file(filename: &str) -> bool {
@@ -75,8 +77,8 @@ pub fn is_templated_secret(secret: &str) -> bool {
 }
 
 pub fn is_indirect_reference(line: &str) -> bool {
-    static REGEX: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"([^\v=!:]*)\s*(:=?|[!=]{1,3})\s*([\w.-]+[\[\(][^\v]*[\]\)])", 0).expect("built-in regex")
+    static REGEX: LazyLock<LazyRegex> = LazyLock::new(|| {
+        LazyRegex::new(r"([^\v=!:]*)\s*(:=?|[!=]{1,3})\s*([\w.-]+[\[\(][^\v]*[\]\)])", 0)
     });
     line.contains([':', '=', '!'])
         && line.contains(['[', '('])

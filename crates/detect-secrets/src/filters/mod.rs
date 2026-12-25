@@ -10,6 +10,7 @@ use pycompat::path::basename;
 use pyre::Regex;
 
 use crate::crash::{Result, Stop, crash, key_error};
+use crate::lazy_regex::LazyRegex;
 use crate::log;
 use crate::plugins::Plugin;
 use crate::settings::{ALLOWLIST_FILTER, BASELINE_FILTER, GIBBERISH_FILTER, VERIFY_FILTER, WORDLIST_FILTER, string};
@@ -34,7 +35,7 @@ enum LineFilter {
 enum SecretFilter {
     Sequential,
     Uuid,
-    LikelyId(Regex),
+    LikelyId(LazyRegex),
     Templated,
     DollarSign,
     NotAlphanumeric,

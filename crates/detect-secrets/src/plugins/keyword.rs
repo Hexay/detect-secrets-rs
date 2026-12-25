@@ -5,6 +5,7 @@ use pyre::{IGNORECASE, Regex};
 
 use crate::crash::{Result, Stop, crash};
 use crate::filetype::FileType;
+use crate::lazy_regex::LazyRegex;
 
 const DENYLIST: &str = "api_?key|auth_?key|service_?key|account_?key|db_?key|database_?key|priv_?key|private_?key|\
                         client_?key|db_?pass|database_?pass|key_?pass|password|passwd|pwd|secret|contraseña|contrasena";
@@ -13,7 +14,7 @@ const QUOTE: &str = r#"[\'"`]"#;
 const SECRET: &str = r#"(?=[^\v\'\"]*)(?=\w+)[^\v\'\"]*[^\v,\'\"`]"#;
 
 /// A regex and the group that holds the secret.
-struct Rule(Regex, usize);
+struct Rule(LazyRegex, usize);
 
 pub struct Keyword {
     exclude: Option<Regex>,
@@ -36,16 +37,16 @@ impl Keyword {
         };
 
         let name = format!(r"({DENYLIST})\w*");
-        let ignore_case = |pattern: String, group| Rule(compile(&pattern, IGNORECASE), group);
+        let ignore_case = |pattern: String, group| Rule(LazyRegex::new(pattern, IGNORECASE), group);
         let colon_equal = || ignore_case(format!(r"{name}({CLOSING})?\s*:=\s*({QUOTE}?)({SECRET})(\3)"), 4);
         let colon = || ignore_case(format!(r"{name}({CLOSING})?:\s*({QUOTE}?)({SECRET})(\3)"), 4);
         let colon_quoted = || ignore_case(format!(r"{name}({CLOSING})?:(\s*)({QUOTE})({SECRET})(\4)"), 5);
         let c_assign = || ignore_case(format!(r#"{name}((\[[0-9]*\]))?\s*[!=]{{1,2}}\s*(@)?(")({SECRET})(\5)"#), 6);
-        let c_call = || Rule(compile(&format!(r#"{name}(.assign)?\((")({SECRET})(\3)"#), 0), 4);
+        let c_call = || Rule(LazyRegex::new(format!(r#"{name}(.assign)?\((")({SECRET})(\3)"#), 0), 4);
         let equal = || ignore_case(format!(r"{name}({CLOSING})?\s*(={{1,3}}|!==?)\s*({QUOTE}?)({SECRET})(\4)"), 5);
         let equal_quoted =
             || ignore_case(format!(r"{name}({CLOSING})?\s*(={{1,3}}|!==?)\s*({QUOTE})({SECRET})(\4)"), 5);
-        let reversed = || Rule(compile(&format!(r"({QUOTE})({SECRET})(\1)\s*[!=]{{2,3}}\s*\w*{name}"), 0), 2);
+        let reversed = || Rule(LazyRegex::new(format!(r"({QUOTE})({SECRET})(\1)\s*[!=]{{2,3}}\s*\w*{name}"), 0), 2);
         let semicolon = || ignore_case(format!(r"{name}[^\s]{{0,50}}?\s*({QUOTE})({SECRET})(\2);"), 3);
         let arrow = || ignore_case(format!(r"{name}({CLOSING})?\s*=>?\s*({QUOTE})({SECRET})(\3)"), 4);
 
@@ -76,10 +77,6 @@ impl Keyword {
         }
         out.extend(rules.iter().filter_map(|Rule(regex, group)| Some(regex.search(line)?.text(line, *group))));
     }
-}
-
-fn compile(pattern: &str, flags: u32) -> Regex {
-    Regex::new(pattern, flags).expect("built-in regex")
 }
 
 #[cfg(test)]

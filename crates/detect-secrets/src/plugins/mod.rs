@@ -11,6 +11,7 @@ use pyre::Regex;
 
 use crate::crash::{Result, Stop, crash};
 use crate::filetype::FileType;
+use crate::lazy_regex::LazyRegex;
 use crate::log;
 use entropy::Entropy;
 use keyword::Keyword;
@@ -38,8 +39,8 @@ pub struct Plugin {
 }
 
 enum Detector {
-    Regex(Vec<Regex>),
-    Jwt(Regex),
+    Regex(Vec<LazyRegex>),
+    Jwt(LazyRegex),
     Entropy(Entropy),
     Keyword(Keyword),
 }
@@ -142,10 +143,9 @@ fn build_one(name: &str, options: &Value) -> Result<Plugin> {
     let mut serialized = Object::new();
     let detector = match spec.kind {
         SpecKind::Regex(patterns) => {
-            let compile = |(pattern, flags): &(&str, u32)| Regex::new(pattern, *flags).expect("built-in regex");
-            Detector::Regex(patterns.iter().map(compile).collect())
+            Detector::Regex(patterns.iter().map(|&(pattern, flags)| LazyRegex::new(pattern, flags)).collect())
         }
-        SpecKind::Jwt => Detector::Jwt(Regex::new(jwt::PATTERN, 0).expect("built-in regex")),
+        SpecKind::Jwt => Detector::Jwt(LazyRegex::new(jwt::PATTERN, 0)),
         SpecKind::Base64 | SpecKind::Hex => {
             let is_hex = matches!(spec.kind, SpecKind::Hex);
             let limit = option.cloned().unwrap_or(Value::Float(if is_hex { 3.0 } else { 4.5 }));
