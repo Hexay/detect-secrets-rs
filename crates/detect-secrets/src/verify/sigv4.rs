@@ -15,10 +15,8 @@ pub struct Credentials<'a> {
 
 /// `timestamp` is UTC, formatted as `%Y%m%dT%H%M%SZ`.
 pub fn sts_caller_identity(credentials: &Credentials, timestamp: &str) -> Request {
-    let request = Request::post_form(
-        "https://sts.amazonaws.com/",
-        &[("Action", "GetCallerIdentity"), ("Version", "2011-06-15")],
-    );
+    let request =
+        Request::post_form("https://sts.amazonaws.com/", &[("Action", "GetCallerIdentity"), ("Version", "2011-06-15")]);
     let authorization = authorize(credentials, timestamp, "POST", "sts.amazonaws.com", &request.body, "us-east-1/sts");
     request.header("X-Amz-Date", timestamp).header("Authorization", authorization)
 }
@@ -30,14 +28,7 @@ pub fn cos_list_buckets(credentials: &Credentials, timestamp: &str) -> Request {
 }
 
 /// `target` is `region/service`.
-fn authorize(
-    credentials: &Credentials,
-    timestamp: &str,
-    method: &str,
-    host: &str,
-    body: &str,
-    target: &str,
-) -> String {
+fn authorize(credentials: &Credentials, timestamp: &str, method: &str, host: &str, body: &str, target: &str) -> String {
     let path = if method == "GET" { "//" } else { "/" };
     let canonical = format!(
         "{method}\n{path}\n\nhost:{host}\nx-amz-date:{timestamp}\n\n{SIGNED_HEADERS}\n{}",

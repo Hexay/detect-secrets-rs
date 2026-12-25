@@ -2,6 +2,7 @@
 
     parity_corpus.py oracle  [--jobs N] [--filter TEXT]    run Python once per repository and cache its output
     parity_corpus.py compare [--jobs N] [--filter TEXT]    run the port and diff against the cache
+    parity_corpus.py self --reference BINARY               diff the port against an older build of itself
 
 Always scans with --no-verify: the corpus may hold live secrets, and verification would send them out.
 """
@@ -67,12 +68,18 @@ def compare(repo, binary):
     return repo.name, 'DIFFERENT', expected['seconds'], 0
 
 
+def compare_builds(repo, binary, reference):
+    old, new = (run([b, '-c', '1', *ARGUMENTS], repo) for b in (reference, binary))
+    return repo.name, 'same' if old[:2] == new[:2] else 'DIFFERENT', old[2], new[1].count(b'"hashed_secret"'), new[2]
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('mode', choices=['oracle', 'compare'])
+    parser.add_argument('mode', choices=['oracle', 'compare', 'self'])
     parser.add_argument('--jobs', type=int, default=4)
     parser.add_argument('--filter', default='')
     parser.add_argument('--binary', default=str(ROOT / 'target/release/detect-secrets'))
+    parser.add_argument('--reference', default=str(ROOT / 'work/reference/detect-secrets'))
     args = parser.parse_args()
     CACHE.mkdir(parents=True, exist_ok=True)
     repos = repositories(args.filter)
@@ -82,6 +89,14 @@ def main():
                 if seconds is not None:
                     print(f'{done}/{len(repos)} {name} {seconds:.1f}s', flush=True)
             return 0
+        if args.mode == 'self':
+            results = list(pool.map(lambda repo: compare_builds(repo, args.binary, args.reference), repos))
+            for name, status, *_ in results:
+                if status != 'same':
+                    print(status, name)
+            print(f'{sum(r[1] == "same" for r in results)}/{len(results)} identical, {sum(r[3] for r in results)} secrets, '
+                  f'wall {sum(r[2] for r in results):.1f}s -> {sum(r[4] for r in results):.1f}s')
+            return any(r[1] != 'same' for r in results)
         results = list(pool.map(lambda repo: compare(repo, args.binary), repos))
     for name, status, _, _ in results:
         if status != 'same':

@@ -10,11 +10,30 @@ use crate::lazy_regex::LazyRegex;
 const DENYLIST: &str = "api_?key|auth_?key|service_?key|account_?key|db_?key|database_?key|priv_?key|private_?key|\
                         client_?key|db_?pass|database_?pass|key_?pass|password|passwd|pwd|secret|contraseña|contrasena";
 const CLOSING: &str = r#"[]\'"]{0,2}"#;
+const QUOTES: &[u8] = b"'\"`";
 const QUOTE: &str = r#"[\'"`]"#;
 const SECRET: &str = r#"(?=[^\v\'\"]*)(?=\w+)[^\v\'\"]*[^\v,\'\"`]"#;
 
-/// A regex and the group that holds the secret.
-struct Rule(LazyRegex, usize);
+struct Rule {
+    regex: LazyRegex,
+    /// The group that holds the secret.
+    group: usize,
+    /// Every match contains at least one byte of each set.
+    needs: &'static [&'static [u8]],
+}
+
+impl Rule {
+    fn new(pattern: String, flags: u32, group: usize, needs: &'static [&'static [u8]]) -> Self {
+        Rule { regex: LazyRegex::new(pattern, flags), group, needs }
+    }
+
+    fn find<'l>(&self, line: &'l str) -> Option<&'l str> {
+        if !self.needs.iter().all(|set| line.bytes().any(|b| set.contains(&b))) {
+            return None;
+        }
+        Some(self.regex.search(line)?.text(line, self.group))
+    }
+}
 
 pub struct Keyword {
     exclude: Option<Regex>,
@@ -37,18 +56,25 @@ impl Keyword {
         };
 
         let name = format!(r"({DENYLIST})\w*");
-        let ignore_case = |pattern: String, group| Rule(LazyRegex::new(pattern, IGNORECASE), group);
-        let colon_equal = || ignore_case(format!(r"{name}({CLOSING})?\s*:=\s*({QUOTE}?)({SECRET})(\3)"), 4);
-        let colon = || ignore_case(format!(r"{name}({CLOSING})?:\s*({QUOTE}?)({SECRET})(\3)"), 4);
-        let colon_quoted = || ignore_case(format!(r"{name}({CLOSING})?:(\s*)({QUOTE})({SECRET})(\4)"), 5);
-        let c_assign = || ignore_case(format!(r#"{name}((\[[0-9]*\]))?\s*[!=]{{1,2}}\s*(@)?(")({SECRET})(\5)"#), 6);
-        let c_call = || Rule(LazyRegex::new(format!(r#"{name}(.assign)?\((")({SECRET})(\3)"#), 0), 4);
-        let equal = || ignore_case(format!(r"{name}({CLOSING})?\s*(={{1,3}}|!==?)\s*({QUOTE}?)({SECRET})(\4)"), 5);
-        let equal_quoted =
-            || ignore_case(format!(r"{name}({CLOSING})?\s*(={{1,3}}|!==?)\s*({QUOTE})({SECRET})(\4)"), 5);
-        let reversed = || Rule(LazyRegex::new(format!(r"({QUOTE})({SECRET})(\1)\s*[!=]{{2,3}}\s*\w*{name}"), 0), 2);
-        let semicolon = || ignore_case(format!(r"{name}[^\s]{{0,50}}?\s*({QUOTE})({SECRET})(\2);"), 3);
-        let arrow = || ignore_case(format!(r"{name}({CLOSING})?\s*=>?\s*({QUOTE})({SECRET})(\3)"), 4);
+        let ignore_case = |pattern: String, group, needs| Rule::new(pattern, IGNORECASE, group, needs);
+        let colon_equal =
+            || ignore_case(format!(r"{name}({CLOSING})?\s*:=\s*({QUOTE}?)({SECRET})(\3)"), 4, &[b":", b"="]);
+        let colon = || ignore_case(format!(r"{name}({CLOSING})?:\s*({QUOTE}?)({SECRET})(\3)"), 4, &[b":"]);
+        let colon_quoted =
+            || ignore_case(format!(r"{name}({CLOSING})?:(\s*)({QUOTE})({SECRET})(\4)"), 5, &[b":", QUOTES]);
+        let c_assign = || {
+            ignore_case(format!(r#"{name}((\[[0-9]*\]))?\s*[!=]{{1,2}}\s*(@)?(")({SECRET})(\5)"#), 6, &[b"!=", b"\""])
+        };
+        let c_call = || Rule::new(format!(r#"{name}(.assign)?\((")({SECRET})(\3)"#), 0, 4, &[b"(", b"\""]);
+        let equal =
+            || ignore_case(format!(r"{name}({CLOSING})?\s*(={{1,3}}|!==?)\s*({QUOTE}?)({SECRET})(\4)"), 5, &[b"="]);
+        let equal_quoted = || {
+            ignore_case(format!(r"{name}({CLOSING})?\s*(={{1,3}}|!==?)\s*({QUOTE})({SECRET})(\4)"), 5, &[b"=", QUOTES])
+        };
+        let reversed =
+            || Rule::new(format!(r"({QUOTE})({SECRET})(\1)\s*[!=]{{2,3}}\s*\w*{name}"), 0, 2, &[b"!=", QUOTES]);
+        let semicolon = || ignore_case(format!(r"{name}[^\s]{{0,50}}?\s*({QUOTE})({SECRET})(\2);"), 3, &[b";", QUOTES]);
+        let arrow = || ignore_case(format!(r"{name}({CLOSING})?\s*=>?\s*({QUOTE})({SECRET})(\3)"), 4, &[b"=", QUOTES]);
 
         Ok(Keyword {
             exclude,
@@ -75,7 +101,7 @@ impl Keyword {
         if self.exclude.as_ref().is_some_and(|e| e.is_match(line)) {
             return;
         }
-        out.extend(rules.iter().filter_map(|Rule(regex, group)| Some(regex.search(line)?.text(line, *group))));
+        out.extend(rules.iter().filter_map(|rule| rule.find(line)));
     }
 }
 
@@ -89,8 +115,9 @@ mod tests {
     #[test]
     fn patterns_match_upstream() {
         let keyword = Keyword::new(None).unwrap();
-        let sets = [&keyword.config, &keyword.golang, &keyword.common_c, &keyword.c_plus_plus, &keyword.quotes_required];
-        let ours = sets.into_iter().flatten().map(|Rule(regex, group)| (regex.pattern().to_owned(), *group as i64));
+        let sets =
+            [&keyword.config, &keyword.golang, &keyword.common_c, &keyword.c_plus_plus, &keyword.quotes_required];
+        let ours = sets.into_iter().flatten().map(|rule| (rule.regex.pattern().to_owned(), rule.group as i64));
 
         let Ok(Value::Array(expected)) = loads(include_str!("../../testdata/keyword_patterns.json")) else {
             panic!("invalid test data")

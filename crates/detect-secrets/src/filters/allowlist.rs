@@ -19,8 +19,7 @@ impl Allowlist {
             COMMENTS
                 .iter()
                 .map(|(start, end)| {
-                    let pattern =
-                        format!(r"{anchor}[ \t]*{start} *pragma: ?{list}{next}[ -]secret.*?{end}[ \t]*$");
+                    let pattern = format!(r"{anchor}[ \t]*{start} *pragma: ?{list}{next}[ -]secret.*?{end}[ \t]*$");
                     LazyRegex::new(pattern, 0)
                 })
                 .collect()

@@ -77,9 +77,8 @@ pub fn is_templated_secret(secret: &str) -> bool {
 }
 
 pub fn is_indirect_reference(line: &str) -> bool {
-    static REGEX: LazyLock<LazyRegex> = LazyLock::new(|| {
-        LazyRegex::new(r"([^\v=!:]*)\s*(:=?|[!=]{1,3})\s*([\w.-]+[\[\(][^\v]*[\]\)])", 0)
-    });
+    static REGEX: LazyLock<LazyRegex> =
+        LazyLock::new(|| LazyRegex::new(r"([^\v=!:]*)\s*(:=?|[!=]{1,3})\s*([\w.-]+[\[\(][^\v]*[\]\)])", 0));
     line.contains([':', '=', '!'])
         && line.contains(['[', '('])
         && line.contains([']', ')'])

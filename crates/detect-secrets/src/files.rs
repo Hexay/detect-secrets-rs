@@ -129,8 +129,7 @@ fn tracked_files(root: &str, cwd: &str) -> Result<HashSet<String>> {
 
 /// `git diff --name-only`; `None` when git reports an error.
 pub fn changed_but_unstaged() -> Result<Option<HashSet<String>>> {
-    let output =
-        git().args(["diff", "--name-only"]).stderr(Stdio::inherit()).output().map_err(missing_git)?;
+    let output = git().args(["diff", "--name-only"]).stderr(Stdio::inherit()).output().map_err(missing_git)?;
     if !output.status.success() {
         return Ok(None);
     }

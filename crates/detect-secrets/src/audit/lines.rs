@@ -57,8 +57,8 @@ pub struct LineGetter {
 
 impl LineGetter {
     fn read(&self) -> Result<String> {
-        let bytes = std::fs::read(&self.filename)
-            .map_err(|e| Stop::Crash(format!("OSError: {e}: '{}'", self.filename)))?;
+        let bytes =
+            std::fs::read(&self.filename).map_err(|e| Stop::Crash(format!("OSError: {e}: '{}'", self.filename)))?;
         decode_text(bytes).ok_or_else(|| Stop::Crash("UnicodeDecodeError: file is not UTF-8".into()))
     }
 

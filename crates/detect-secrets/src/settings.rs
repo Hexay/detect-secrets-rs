@@ -6,10 +6,8 @@ use crate::crash::{Result, Stop, crash, key_error};
 use crate::filters::{gibberish, wordlist};
 use crate::plugins::{self, Plugin};
 
-pub const DEFAULT_FILTERS: [&str; 2] = [
-    "detect_secrets.filters.common.is_invalid_file",
-    "detect_secrets.filters.heuristic.is_non_text_file",
-];
+pub const DEFAULT_FILTERS: [&str; 2] =
+    ["detect_secrets.filters.common.is_invalid_file", "detect_secrets.filters.heuristic.is_non_text_file"];
 pub const BASELINE_FILTER: &str = "detect_secrets.filters.common.is_baseline_file";
 pub const VERIFY_FILTER: &str = "detect_secrets.filters.common.is_ignored_due_to_verification_policies";
 pub const ALLOWLIST_FILTER: &str = "detect_secrets.filters.allowlist.is_line_allowlisted";
@@ -154,7 +152,10 @@ pub fn objects(value: &Value) -> Result<Vec<&Object>> {
     let Value::Array(items) = value else {
         return crash("TypeError: baseline entry is not a list");
     };
-    items.iter().map(|v| v.as_object().ok_or_else(|| Stop::Crash("TypeError: baseline entry is not a mapping".into()))).collect()
+    items
+        .iter()
+        .map(|v| v.as_object().ok_or_else(|| Stop::Crash("TypeError: baseline entry is not a mapping".into())))
+        .collect()
 }
 
 pub fn string(value: &Value) -> Result<&str> {

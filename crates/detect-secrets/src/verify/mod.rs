@@ -81,7 +81,8 @@ impl Verifier<'_> {
     }
 
     fn cloudant(&self, secret: &str, context: &[&str]) -> Result<Verdict, Unreachable> {
-        let keyword = "(?:hostname|host|username|id|user|userid|user-id|user-name|name|user_id|user_name|uname|account)";
+        let keyword =
+            "(?:hostname|host|username|id|user|userid|user-id|user-name|name|user_id|user_name|uname|account)";
         let assignment = assignment("(?:cloudant|cl|clou)", keyword, r"(\w[\w\-]*)");
         let hosts = find(context, &[assignment, compile(CLOUDANT_URL_ACCOUNT, IGNORECASE)], 1);
         let Some(host) = hosts.first() else { return Ok(Verdict::Unverified) };

@@ -2,6 +2,7 @@
 
 use std::sync::LazyLock;
 
+use memchr::memchr2;
 use pycompat::json::Value;
 
 use crate::crash::{Result, Stop, crash};
@@ -19,6 +20,8 @@ pub struct Entropy {
     charset: &'static [u8],
     members: [bool; 256],
     limit: f64,
+    /// Shorter strings cannot exceed the limit: entropy is at most `log2(length)`.
+    min_len: usize,
 }
 
 impl Entropy {
@@ -30,7 +33,9 @@ impl Entropy {
         let charset = if is_hex { HEX } else { BASE64 };
         let mut members = [false; 256];
         charset.iter().for_each(|&b| members[usize::from(b)] = true);
-        Ok(Entropy { is_hex, charset, members, limit })
+        // The margin outweighs any rounding in the sum.
+        let min_len = (1..=256).find(|&len| log2(len as f64) + 1e-6 > limit).unwrap_or(256);
+        Ok(Entropy { is_hex, charset, members, limit, min_len })
     }
 
     /// With `eager`, a line without any quoted candidate yields its unquoted runs regardless of entropy.
@@ -39,7 +44,7 @@ impl Entropy {
         if out.is_empty() && eager {
             self.unquoted(line, out);
         } else {
-            out.retain(|s| self.shannon(s) > self.limit);
+            out.retain(|s| s.len() >= self.min_len && self.shannon(s) > self.limit);
         }
     }
 
@@ -47,7 +52,7 @@ impl Entropy {
     fn quoted<'l>(&self, line: &'l str, out: &mut Vec<&'l str>) {
         let bytes = line.as_bytes();
         let mut pos = 0;
-        while let Some(offset) = bytes[pos..].iter().position(|b| matches!(b, b'"' | b'\'')) {
+        while let Some(offset) = memchr2(b'"', b'\'', &bytes[pos..]) {
             let open = pos + offset;
             let end = self.run_end(bytes, open + 1);
             // Quotes are outside both charsets, so the run cannot backtrack onto the closing quote.

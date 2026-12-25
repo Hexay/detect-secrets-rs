@@ -41,44 +41,73 @@ const REQUIREMENTS: &[Requirement] = &[
     },
     Requirement { plugin: "AzureStorageKeyDetector", exact: &["AccountKey="], ..ANY },
     Requirement { plugin: "BasicAuthDetector", exact: &["://"], also: |line| line.contains(&b'@'), ..ANY },
-    Requirement { plugin: "CloudantDetector", ignoring_case: &["cl"], min_run: 24, ..ANY },
+    Requirement { plugin: "CloudantDetector", ignoring_case: &["cl"], also: has_24_alphanumeric, ..ANY },
     Requirement { plugin: "DiscordBotTokenDetector", min_run: 27, also: has_dots_around_six, ..ANY },
-    Requirement {
-        plugin: "GitHubTokenDetector",
-        exact: &["ghp_", "gho_", "ghu_", "ghs_", "ghr_"],
-        min_run: 40,
-        ..ANY
-    },
+    Requirement { plugin: "GitHubTokenDetector", exact: &["ghp_", "gho_", "ghu_", "ghs_", "ghr_"], min_run: 40, ..ANY },
     Requirement {
         plugin: "GitLabTokenDetector",
         exact: &[
-            "glpat-", "gldt-", "glft-", "glsoat-", "glrt-", "GR1348941", "glcbt-", "glimt-", "glptt-", "glagent-",
+            "glpat-",
+            "gldt-",
+            "glft-",
+            "glsoat-",
+            "glrt-",
+            "GR1348941",
+            "glcbt-",
+            "glimt-",
+            "glptt-",
+            "glagent-",
             "gloas-",
         ],
         ..ANY
     },
     Requirement { plugin: "Base64HighEntropyString", also: has_quotes, ..ANY },
     Requirement { plugin: "HexHighEntropyString", also: has_quotes, ..ANY },
-    Requirement {
-        plugin: "IbmCloudIamDetector",
-        ignoring_case: &["key", "pwd", "pass", "token"],
-        min_run: 44,
-        ..ANY
-    },
+    Requirement { plugin: "IbmCloudIamDetector", ignoring_case: &["key", "pwd", "pass", "token"], min_run: 44, ..ANY },
     Requirement { plugin: "IbmCosHmacDetector", ignoring_case: &["secret"], min_run: 48, ..ANY },
     Requirement { plugin: "IPPublicDetector", also: has_dotted_quad, ..ANY },
     Requirement { plugin: "JwtTokenDetector", exact: &["eyJ"], ..ANY },
     Requirement {
         plugin: "KeywordDetector",
         ignoring_case: &[
-            "apikey", "api_key", "authkey", "auth_key", "servicekey", "service_key", "accountkey", "account_key",
-            "dbkey", "db_key", "databasekey", "database_key", "privkey", "priv_key", "privatekey", "private_key",
-            "clientkey", "client_key", "dbpass", "db_pass", "databasepass", "database_pass", "keypass", "key_pass",
-            "password", "passwd", "pwd", "secret", "contrase",
+            "apikey",
+            "api_key",
+            "authkey",
+            "auth_key",
+            "servicekey",
+            "service_key",
+            "accountkey",
+            "account_key",
+            "dbkey",
+            "db_key",
+            "databasekey",
+            "database_key",
+            "privkey",
+            "priv_key",
+            "privatekey",
+            "private_key",
+            "clientkey",
+            "client_key",
+            "dbpass",
+            "db_pass",
+            "databasepass",
+            "database_pass",
+            "keypass",
+            "key_pass",
+            "password",
+            "passwd",
+            "pwd",
+            "secret",
+            "contrase",
         ],
         ..ANY
     },
-    Requirement { plugin: "MailchimpDetector", exact: &["-us"], min_run: 36, ..ANY },
+    Requirement {
+        plugin: "MailchimpDetector",
+        exact: &["-us0", "-us1", "-us2", "-us3", "-us4", "-us5", "-us6", "-us7", "-us8", "-us9"],
+        min_run: 36,
+        ..ANY
+    },
     Requirement { plugin: "NpmDetector", exact: &["/:_authToken="], ..ANY },
     Requirement { plugin: "OpenAIDetector", exact: &["T3BlbkFJ"], ..ANY },
     Requirement { plugin: "PrivateKeyDetector", exact: &["PRIVATE KEY", "PuTTY-User-Key-File-2"], ..ANY },
@@ -119,6 +148,10 @@ fn has_dotted_quad(line: &[u8]) -> bool {
         let third_dot = second_dot + 1 + digits(second_dot + 1);
         line.get(third_dot) == Some(&b'.') && line.get(third_dot + 1).is_some_and(u8::is_ascii_digit)
     })
+}
+
+fn has_24_alphanumeric(line: &[u8]) -> bool {
+    line.split(|b| !b.is_ascii_alphanumeric()).any(|run| run.len() >= 24)
 }
 
 fn has_digit_before_colon(line: &[u8]) -> bool {

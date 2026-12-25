@@ -16,9 +16,12 @@ fn base_parser(prog: &str) -> Parser {
     let mut p = Parser::new(prog, None);
     p.add(Arg::option(&["-v", "--verbose"], "verbose").count().help("Verbose mode."));
     p.add(Arg::option(&["--version"], "version").version(VERSION).help("Display version information."));
-    p.add(Arg::option(&["-C"], "custom_root").exactly(1).metavar("<path>").help(
-        "Run as if detect-secrets was started in <path>, rather than in the current working directory.",
-    ));
+    p.add(
+        Arg::option(&["-C"], "custom_root")
+            .exactly(1)
+            .metavar("<path>")
+            .help("Run as if detect-secrets was started in <path>, rather than in the current working directory."),
+    );
     p.add(Arg::option(&["-c", "--cores"], "num_cores").exactly(1).convert("int", int).help(
         "Specify the number of cores to use for parallel processing. Defaults to \
          using the max cores on the current host.",
@@ -196,12 +199,12 @@ fn audit_parser(prog: String) -> Parser {
         "Allows the comparison of two baseline files, in order to effectively distinguish the \
          difference between various plugin configurations.",
     ));
-    p.add(Arg::option(&["--stats"], "stats").store_true().help(
-        "Displays the results of an interactive auditing session which have been saved to a baseline file.",
-    ));
     p.add(
-        Arg::option(&["--report"], "report").store_true().help("Displays a report with the secrets detected"),
+        Arg::option(&["--stats"], "stats")
+            .store_true()
+            .help("Displays the results of an interactive auditing session which have been saved to a baseline file."),
     );
+    p.add(Arg::option(&["--report"], "report").store_true().help("Displays a report with the secrets detected"));
     let reporting = p.group(
         "reporting",
         Some(

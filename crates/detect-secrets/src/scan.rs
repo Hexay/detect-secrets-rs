@@ -103,11 +103,8 @@ impl Engine {
     }
 
     fn skips_line<S: AsRef<str>>(&self, line: &Line<'_, S>) -> bool {
-        let filter = if self.is_allowlisted(line) {
-            Some(ALLOWLIST_FILTER)
-        } else {
-            self.filters.rejects_line(line.text)
-        };
+        let filter =
+            if self.is_allowlisted(line) { Some(ALLOWLIST_FILTER) } else { self.filters.rejects_line(line.text) };
         if let Some(filter) = filter {
             log::info("scan", || format!("Skipping secret due to `{filter}`."));
         }
@@ -152,7 +149,11 @@ impl Engine {
     }
 
     /// `scan_for_allowlisted_secrets_in_file`; `self` must have been built without the allowlist filter.
-    pub fn scan_allowlisted(&self, filename: &str, allowlist: &crate::filters::allowlist::Allowlist) -> Result<Vec<Secret>> {
+    pub fn scan_allowlisted(
+        &self,
+        filename: &str,
+        allowlist: &crate::filters::allowlist::Allowlist,
+    ) -> Result<Vec<Secret>> {
         let mut found = Vec::new();
         let Some(content) = read_text(filename) else { return Ok(found) };
         let transformed = transform(filename, &content, false)?;
@@ -197,9 +198,11 @@ impl Engine {
         let mut out = Vec::new();
         for plugin in &self.plugins {
             for value in plugin.analyze_line(line.filetype, text, true) {
-                out.extend(self.keep(plugin, &line, vec![value], true).iter().map(|secret| {
-                    (plugin, value, secret.is_verified == pycompat::json::Value::Bool(true))
-                }));
+                out.extend(
+                    self.keep(plugin, &line, vec![value], true)
+                        .iter()
+                        .map(|secret| (plugin, value, secret.is_verified == pycompat::json::Value::Bool(true))),
+                );
             }
         }
         out

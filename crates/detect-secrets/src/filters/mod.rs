@@ -159,9 +159,7 @@ impl Filters {
             SecretFilter::NotAlphanumeric => !secret.bytes().any(|b| b.is_ascii_alphabetic()),
             SecretFilter::Exclude(patterns) => patterns.is_match(secret),
             SecretFilter::WordList(words) => words.matches(secret),
-            SecretFilter::Gibberish(model) => {
-                plugin.name() != "PrivateKeyDetector" && model.is_readable(secret)
-            }
+            SecretFilter::Gibberish(model) => plugin.name() != "PrivateKeyDetector" && model.is_readable(secret),
         };
         self.secret.iter().find(|(_, f)| hit(f)).map(|(name, _)| name.as_str())
     }
