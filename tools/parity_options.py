@@ -19,13 +19,13 @@ from pathlib import Path
 
 import parity_cases
 import parity_fixture
+from corpus import PYTHON, PYTHON_EXTRAS, ROOT
 
-ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / 'work' / 'options'
-PYTHON = ROOT / 'oracle/venv-plain/bin'
-PYTHON_EXTRAS = ROOT / 'oracle/venv/bin'
 # A dead proxy: verification must never send fixture secrets anywhere.
 OFFLINE = 'http://127.0.0.1:9'
+# Windows programs do not start without some of these.
+INHERITED = ('PATH', 'PATHEXT', 'SYSTEMROOT', 'COMSPEC', 'TEMP', 'TMP', 'USERPROFILE', 'PYTHONUTF8')
 GENERATED_AT = re.compile(r'"generated_at": "[^"]*"')
 
 
@@ -38,12 +38,12 @@ def run_step(step, repo, binaries, seed, extra):
     args = [a.replace('{repo}', str(repo)) for a in args]
     if program == 'edit':
         path = repo / args[0]
-        text = path.read_text()
+        text = path.read_text(encoding='utf-8')
         assert args[1] in text, step
-        path.write_text(text.replace(args[1], args[2]))
+        path.write_text(text.replace(args[1], args[2]), encoding='utf-8')
         return []
     executable = {'git': 'git', 'scan': binaries / 'detect-secrets', 'hook': binaries / 'detect-secrets-hook'}[program]
-    environment = {'PATH': os.environ['PATH'], 'HOME': str(WORK), 'PYTHONHASHSEED': str(seed), 'COLUMNS': '100',
+    environment = {**{k: os.environ[k] for k in INHERITED if k in os.environ}, 'HOME': str(WORK), 'PYTHONHASHSEED': str(seed), 'COLUMNS': '100',
                    'TERM': 'dumb', 'LANG': 'C.UTF-8', 'HTTPS_PROXY': OFFLINE, 'HTTP_PROXY': OFFLINE,
                    'DETECT_SECRETS_PYTHON': str(PYTHON / 'python'),
                    **extra, **options.get('env', {})}
@@ -51,14 +51,22 @@ def run_step(step, repo, binaries, seed, extra):
                             input=options.get('stdin', '').encode(), capture_output=True, timeout=300)
     if 'to' in options:
         (repo / options['to']).write_bytes(result.stdout)
-    stderr = mask(result.stderr)
+    stderr = mask(result.stderr).replace('\r\n', '\n')
     return [program, result.returncode, mask(result.stdout), 'Traceback' if 'Traceback' in stderr else stderr]
+
+
+def remove(directory):
+    def make_writable(function, path, _):
+        os.chmod(path, 0o700)
+        function(path)
+    if directory.exists():
+        shutil.rmtree(directory, onexc=make_writable)
 
 
 def run_case(name, binaries, seed=0):
     extra = {'DETECT_SECRETS_EXTRAS': 'word_list,gibberish'} if name.startswith('extras_') else {}
     base = WORK / name
-    shutil.rmtree(base, ignore_errors=True)
+    remove(base)
     repo = base / 'repo'
     shutil.copytree(WORK / 'fixture', repo, symlinks=True)
     steps = [run_step(step, repo, binaries, seed, extra) for step in parity_cases.cases()[name]]
@@ -69,7 +77,7 @@ def run_case(name, binaries, seed=0):
             content = mask(path.read_bytes())
             keep = path.suffix in ('.json', '.baseline')
             files[str(relative)] = content if keep else hashlib.sha1(content.encode('utf-8', 'replace')).hexdigest()
-    shutil.rmtree(base)
+    remove(base)
     return {'steps': steps, 'files': files}
 
 

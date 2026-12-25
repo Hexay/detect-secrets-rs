@@ -12,6 +12,8 @@ use args::{Args, Outcome, Program};
 pub use post::Session;
 use spec::Extras;
 
+use pycompat::output::native_newlines;
+
 use crate::crash::{Result, Stop};
 use crate::log;
 
@@ -29,6 +31,7 @@ fn extras() -> Extras {
 pub fn run(program: Program, body: fn(Args, Session) -> Result<i32>) -> i32 {
     let mut argv = std::env::args_os().map(|a| a.to_string_lossy().into_owned());
     let argv0 = argv.next().unwrap_or_default();
+    let argv0 = if cfg!(windows) { argv0.trim_end_matches(".exe").to_owned() } else { argv0 };
     let argv: Vec<String> = argv.collect();
     let extras = extras();
     let outcome = match program {
@@ -52,14 +55,14 @@ pub fn run(program: Program, body: fn(Args, Session) -> Result<i32>) -> i32 {
 }
 
 fn print_exit(exit: &pyargparse::Exit) -> i32 {
-    let _ = std::io::stdout().write_all(exit.stdout.as_bytes());
+    let _ = std::io::stdout().write_all(native_newlines(&exit.stdout).as_bytes());
     let _ = std::io::stderr().write_all(exit.stderr.as_bytes());
     exit.code
 }
 
 /// Custom plugins and filters are Python code, so the original program runs instead.
 fn run_upstream(program: Program, argv: &[String], reason: &str) -> i32 {
-    let python = std::env::var(PYTHON_VARIABLE).unwrap_or_else(|_| "python3".into());
+    let python = std::env::var(PYTHON_VARIABLE).unwrap_or_else(|_| if cfg!(windows) { "python" } else { "python3" }.into());
     let (module, name) = match program {
         Program::Console => ("detect_secrets.main", "detect-secrets"),
         Program::Hook => ("detect_secrets.pre_commit_hook", "detect-secrets-hook"),

@@ -1,6 +1,7 @@
 //! `core.potential_secret.PotentialSecret`.
 
 use pycompat::json::{Object, Value};
+use pycompat::path::to_local;
 use sha1::{Digest, Sha1};
 
 use crate::crash::{Result, crash, key_error};
@@ -43,7 +44,7 @@ impl Secret {
         let filename = item.get("filename").map_or_else(|| filename.to_owned(), to_str);
         Ok(Secret {
             kind: required("type")?,
-            filename: filename.replace('\\', "/"),
+            filename: to_local(&filename),
             hash: required("hashed_secret")?,
             value: None,
             line_number: match item.get("line_number") {

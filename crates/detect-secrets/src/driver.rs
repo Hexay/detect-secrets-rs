@@ -3,7 +3,7 @@
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use pycompat::path::{join, relpath};
+use pycompat::path::{join, relpath, to_local};
 
 use crate::collection::Collection;
 use crate::crash::{Result, crash};
@@ -16,7 +16,7 @@ const STACK_SIZE: usize = 64 << 20;
 
 /// `scan_file` for one named file. The result is keyed by the name as given.
 pub fn scan_one(engine: &Engine, root: &str, filename: &str, into: &mut Collection) -> Result<()> {
-    let key = filename.replace('\\', "/");
+    let key = to_local(filename);
     let secrets = engine.scan_file(&join(root, &key))?;
     into.extend(&key, secrets);
     Ok(())

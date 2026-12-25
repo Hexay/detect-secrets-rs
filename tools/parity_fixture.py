@@ -3,6 +3,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from corpus import CORPUS, UPSTREAM
@@ -69,6 +70,9 @@ key_id = "c3VwZXIgbG9uZyBzdHJpbmcgc2hvdWxkIGNhdXNlIGVub3VnaCBlbnRyb3B5"
     'no_version.json': '{"results": {}}\n',
 }
 
+if sys.platform == 'win32':
+    del MADE['quote"name.py']
+
 OLD_RESULT = {'made/mixed.py': [{'hashed_secret': hashlib.sha1(b'hunter2hunter2').hexdigest(), 'is_secret': True,
                                  'is_verified': False, 'line_number': 2, 'type': 'Secret Keyword'}]}
 OLD_PLUGINS = [{'name': 'AWSKeyDetector'}, {'name': 'Base64HighEntropyString', 'base64_limit': 4.5},
@@ -120,7 +124,7 @@ def build(target):
         text = json.dumps({**baseline, 'generated_at': '2020-01-01T00:00:00Z', 'results': OLD_RESULT}, indent=2)
         (target / 'made' / f'{name}.json').write_text(text + '\n')
     (target / 'made' / 'link.py').symlink_to('mixed.py')
-    (target / 'made' / 'linkdir').symlink_to('../upstream')
+    (target / 'made' / 'linkdir').symlink_to('../upstream', target_is_directory=True)
     (target / 'made' / 'dangling.py').symlink_to('nowhere')
     for name, path in samples():
         shutil.copyfile(path, target / 'sampled' / name)

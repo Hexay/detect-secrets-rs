@@ -1,7 +1,8 @@
 """Compares whole-repository scans of the Rust port with detect-secrets 1.5.0.
 
     parity_corpus.py oracle  [--jobs N] [--filter TEXT]    run Python once per repository and cache its output
-    parity_corpus.py compare [--jobs N] [--filter TEXT]    run the port and diff against the cache
+    parity_corpus.py compare [--jobs N] [--filter TEXT]    run the port and diff against the cache; --record fills it,
+                                                           --show prints the diffs
     parity_corpus.py self --reference BINARY               diff the port against an older build of itself
 
 Always scans with --no-verify: the corpus may hold live secrets, and verification would send them out.
@@ -12,17 +13,15 @@ import hashlib
 import json
 import os
 import re
-import resource
 import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from corpus import CORPUS, ROOT
+from corpus import CORPUS, PYTHON, ROOT
 
 CACHE = ROOT / 'work' / 'oracle'
-PYTHON = ROOT / 'oracle/venv-plain/bin/detect-secrets'
 ARGUMENTS = ['scan', '--no-verify']
 GENERATED_AT = re.compile(rb'"generated_at": "[^"]*"')
 
@@ -49,7 +48,7 @@ def record(repo):
     target = CACHE / f'{repo.name}.{revision(repo)}.json'
     if target.exists():
         return repo.name, None
-    code, stdout, seconds = run([PYTHON, '-c', '1', *ARGUMENTS], repo)
+    code, stdout, seconds = run([PYTHON / 'detect-secrets', '-c', '1', *ARGUMENTS], repo)
     target.write_text(json.dumps({'code': code, 'stdout': stdout.decode(), 'seconds': seconds}))
     return repo.name, seconds
 
@@ -80,14 +79,17 @@ def main():
     parser.add_argument('--filter', default='')
     parser.add_argument('--binary', default=str(ROOT / 'target/release/detect-secrets'))
     parser.add_argument('--reference', default=str(ROOT / 'work/reference/detect-secrets'))
+    parser.add_argument('--record', action='store_true')
+    parser.add_argument('--show', action='store_true')
     args = parser.parse_args()
     CACHE.mkdir(parents=True, exist_ok=True)
     repos = repositories(args.filter)
     with ThreadPoolExecutor(args.jobs) as pool:
-        if args.mode == 'oracle':
+        if args.mode == 'oracle' or args.record:
             for done, (name, seconds) in enumerate(pool.map(record, repos), 1):
                 if seconds is not None:
                     print(f'{done}/{len(repos)} {name} {seconds:.1f}s', flush=True)
+        if args.mode == 'oracle':
             return 0
         if args.mode == 'self':
             results = list(pool.map(lambda repo: compare_builds(repo, args.binary, args.reference), repos))
@@ -101,11 +103,13 @@ def main():
     for name, status, _, _ in results:
         if status != 'same':
             print(status, name)
+            if args.show and status == 'DIFFERENT':
+                print((CACHE / f'{name}.diff').read_text()[:4000])
     same = [r for r in results if r[1] == 'same']
-    usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+    usage = os.times()
     print(f'{len(same)}/{len(results)} identical, {sum(r[3] for r in same)} secrets, '
-          f'port CPU {usage.ru_utime + usage.ru_stime:.1f}s, python wall {sum(r[2] for r in results):.0f}s')
-    return len(same) != len(results)
+          f'port CPU {usage.children_user + usage.children_system:.1f}s, python wall {sum(r[2] for r in results):.0f}s')
+    return not same or len(same) != len(results)
 
 
 sys.exit(main())

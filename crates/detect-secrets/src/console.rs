@@ -27,7 +27,7 @@ pub fn main(args: Args, session: Session) -> Result<i32> {
 fn scan(args: &Args, mut session: Session) -> Result<()> {
     if args.list_all_plugins {
         let names: Vec<&str> = session.settings.plugins.0.iter().map(|(name, _)| name.as_str()).collect();
-        println!("{}", names.join("\n"));
+        pycompat::outln!("{}", names.join("\n"));
         return Ok(());
     }
     match &args.string {
@@ -62,7 +62,7 @@ fn scan(args: &Args, mut session: Session) -> Result<()> {
 }
 
 pub fn print_baseline(secrets: &Collection, settings: &Settings, plugins: &[Plugin], slim: bool) {
-    println!("{}", dumps(&baseline::format(secrets, settings, plugins, slim), 2, false));
+    pycompat::outln!("{}", dumps(&baseline::format(secrets, settings, plugins, slim), 2, false));
 }
 
 /// `scan --only-allowlisted`. Upstream opens files relative to the current directory even with `-C`.
@@ -104,7 +104,7 @@ fn scan_string(text: &str, settings: &mut Settings) -> Result<()> {
     };
     results.sort_by_key(|(p, _)| p.name());
     let lines: Vec<String> = results.iter().map(|(p, result)| format!("{:width$}: {result}", p.name())).collect();
-    println!("{}", lines.join("\n"));
+    pycompat::outln!("{}", lines.join("\n"));
     Ok(())
 }
 

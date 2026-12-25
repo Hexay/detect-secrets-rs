@@ -4,7 +4,7 @@ use std::collections::HashSet;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use pycompat::path::{getcwd, join, realpath};
+use pycompat::path::{getcwd, is_same, join, realpath};
 use pycompat::text::{splitlines, strip};
 
 use crate::crash::{Result, Stop};
@@ -20,7 +20,7 @@ pub fn to_scan(paths: &[String], all_files: bool, root: &str) -> Result<Vec<Stri
     let root = if root.is_empty() { cwd.clone() } else { realpath(root) };
     let mut valid = Valid::Everything;
     if !all_files && paths.iter().any(|p| Path::new(p).is_dir()) {
-        let explicit_root = if root == cwd { None } else { Some(root.as_str()) };
+        let explicit_root = if is_same(&root, &cwd) { None } else { Some(root.as_str()) };
         let Some(git_root) = git_root(explicit_root)? else {
             log::warning("scan", "Did not detect git repository. Try scanning all files instead.");
             return Ok(Vec::new());
@@ -31,7 +31,7 @@ pub fn to_scan(paths: &[String], all_files: bool, root: &str) -> Result<Vec<Stri
         }
         // Walking the current directory reaches every tracked path below it, so the walk can be skipped. A single
         // file is left to the walk because the number of hits decides how it is scanned.
-        if git_root == cwd && root == cwd && paths == ["."] && tracked.len() > 1 {
+        if is_same(&git_root, &cwd) && is_same(&root, &cwd) && paths == ["."] && tracked.len() > 1 {
             return Ok(tracked.into_iter().collect());
         }
         valid = Valid::Tracked(tracked);
@@ -84,7 +84,7 @@ fn relative_path(root: &str, path: &str, cwd: &str) -> Option<String> {
         Some((i, _)) => &real[i..],
         None => "",
     };
-    if root == cwd && !Path::new(relative).is_file() {
+    if is_same(root, cwd) && !Path::new(relative).is_file() {
         return None;
     }
     Some(relative.to_owned())

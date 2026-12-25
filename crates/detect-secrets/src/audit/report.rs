@@ -115,6 +115,6 @@ pub fn run(baseline: &str, only: Option<Class>, settings: &mut Settings) -> Resu
     }
     let mut out = Object::new();
     out.insert("results", results.into_iter().map(Occurrences::json).collect::<Vec<_>>());
-    println!("{}", dumps(&Value::Object(out), 4, false));
+    pycompat::outln!("{}", dumps(&Value::Object(out), 4, false));
     Ok(())
 }

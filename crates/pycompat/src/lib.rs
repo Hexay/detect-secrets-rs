@@ -3,5 +3,6 @@
 pub mod float;
 pub mod json;
 mod json_parse;
+pub mod output;
 pub mod path;
 pub mod text;

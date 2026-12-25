@@ -17,11 +17,7 @@ pub fn terminal_columns() -> i64 {
 }
 
 fn stdout_columns() -> Option<i64> {
-    // SAFETY: TIOCGWINSZ writes one `winsize` through a valid pointer.
-    unsafe {
-        let mut size: libc::winsize = std::mem::zeroed();
-        (libc::ioctl(libc::STDOUT_FILENO, libc::TIOCGWINSZ, &mut size) == 0).then(|| i64::from(size.ws_col))
-    }
+    terminal_size::terminal_size_of(std::io::stdout()).map(|(width, _)| i64::from(width.0))
 }
 
 /// Looks at stdout even for text that goes to stderr, because argparse does.
@@ -37,6 +33,10 @@ pub fn can_colorize() -> bool {
     }
     if is_set("FORCE_COLOR") {
         return true;
+    }
+    if cfg!(windows) && var("WT_SESSION").is_none() {
+        // Older consoles would show the escape codes.
+        return false;
     }
     var("TERM").as_deref() != Some("dumb") && std::io::stdout().is_terminal()
 }

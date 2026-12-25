@@ -1,13 +1,44 @@
 name: test
 on:
   push:
-    branches: [main]
+    branches: [main, packaging]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: 1
+      UV_PYTHON: 3.14.4
     steps:
-      - uses: actions/checkout@v5
+      - run: |
+          git config --global core.autocrlf false
+          git config --global core.symlinks true
+          git config --global core.longpaths true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: cargo test --workspace --locked
+      - run: cargo build --release --locked -p detect-secrets
+      - name: Install the original
+        run: |
+          uv venv oracle/venv-plain && uv venv oracle/venv
+          uv pip install -p oracle/venv-plain -r tools/requirements.txt
+          uv pip install -p oracle/venv -r tools/requirements.txt pyahocorasick==2.3.1 gibberish-detector==0.1.1
+      - run: uv run --no-project tools/small_corpus.py
+      - name: Compare scans of ten repositories
+        run: uv run --no-project tools/parity_corpus.py compare --jobs 4 --record --show
+      - name: Compare options, hook, baselines and audit
+        run: uv run --no-project tools/parity_options.py compare --jobs 4 -v

@@ -2,6 +2,8 @@
 
 use std::io::{BufRead, IsTerminal, Write};
 
+use pycompat::output::native_newlines;
+
 use crate::color::{BOLD, LIGHT_GREEN, PURPLE, RED_BACKGROUND, colorize};
 use crate::crash::{Result, crash};
 use crate::secret::Secret;
@@ -52,12 +54,13 @@ impl Screen {
 
     fn flush(&mut self) {
         let mut stdout = std::io::stdout();
-        let _ = stdout.write_all(self.pending.as_bytes()).and_then(|()| stdout.flush());
+        let _ = stdout.write_all(native_newlines(&self.pending).as_bytes()).and_then(|()| stdout.flush());
         self.pending.clear();
     }
 
     pub fn clear(&self) {
-        let _ = std::process::Command::new("/bin/sh").args(["-c", "clear"]).status();
+        let (shell, args) = if cfg!(windows) { ("cmd", ["/c", "cls"]) } else { ("/bin/sh", ["-c", "clear"]) };
+        let _ = std::process::Command::new(shell).args(args).status();
     }
 
     /// Shows the secret in its file. Returns the line to report if the value is not on the raw line.

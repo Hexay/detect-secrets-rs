@@ -3,6 +3,7 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use pycompat::json::{Object, Value, dumps, loads};
+use pycompat::output::native_newlines;
 use pycompat::text::decode_text;
 
 use crate::collection::Collection;
@@ -47,7 +48,8 @@ pub fn format(secrets: &Collection, settings: &Settings, plugins: &[Plugin], sli
 
 /// `save_to_file` for an already formatted baseline.
 pub fn write(baseline: &Value, filename: &str) -> Result<()> {
-    std::fs::write(filename, dumps(baseline, 2, false) + "\n")
+    let text = dumps(baseline, 2, false) + "\n";
+    std::fs::write(filename, native_newlines(&text).as_bytes())
         .map_err(|e| Stop::Crash(format!("OSError: {e}: '{filename}'")))
 }
 

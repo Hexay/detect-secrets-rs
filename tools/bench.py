@@ -15,9 +15,9 @@ import threading
 import time
 from pathlib import Path
 
-from corpus import CORPUS, ROOT
+from corpus import CORPUS, PYTHON, ROOT
 
-PROGRAMS = {'python': ROOT / 'oracle/venv-plain/bin/detect-secrets', 'rust': ROOT / 'target/release/detect-secrets'}
+PROGRAMS = {'python': PYTHON / 'detect-secrets', 'rust': ROOT / 'target/release/detect-secrets'}
 SAMPLE_EVERY = {'python': 0.1, 'rust': 0.002}
 
 

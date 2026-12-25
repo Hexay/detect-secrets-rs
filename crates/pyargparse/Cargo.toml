@@ -6,5 +6,5 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
-libc = "0.2"
 pycompat = { path = "../pycompat" }
+terminal_size = "0.4"

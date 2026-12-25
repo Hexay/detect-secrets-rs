@@ -1,0 +1,1089 @@
+			.	
+	.	.	.	.
+	..	..	..	..
+	a	a	a	a
+	a.b	a.b	a.b	a.b
+	a/b	a/b	a\b	b
+	a\b\	a\b\	a\b	
+	..\a	..\a	..\a	a
+	a//b/./c/../d	a//b/./c/../d	a\b\d	d
+	/	/	\	
+	\a	\a	\a	a
+	/a/../../b	/a/../../b	\b	b
+	C:	C:	C:	
+	c:	c:	c:	
+	C:a	C:a	C:a	a
+	c:x	c:x	c:x	x
+	C:/	C:/	C:\	
+	C:\	C:\	C:\	
+	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+	c:/a	c:/a	c:\a	a
+	D:\x	D:\x	D:\x	x
+	D:y	D:y	D:y	y
+	\\server\share	\\server\share	\\server\share	
+	\\server\share\	\\server\share\	\\server\share\	
+	//server/share/a/..	//server/share/a/..	\\server\share\	..
+	\\server	\\server	\\server	
+	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+	é:\a	é:\a	é:\a	a
+	naïve.py	naïve.py	naïve.py	naïve.py
+	a:b	a:b	a:b	b
+	 	 	 	 
+	a b\c d	a b\c d	a b\c d	c d
+.		.\	.	
+.	.	.\.	.	.
+.	..	.\..	..	..
+.	a	.\a	a	a
+.	a.b	.\a.b	a.b	a.b
+.	a/b	.\a/b	a\b	b
+.	a\b\	.\a\b\	a\b	
+.	..\a	.\..\a	..\a	a
+.	a//b/./c/../d	.\a//b/./c/../d	a\b\d	d
+.	/	/	\	
+.	\a	\a	\a	a
+.	/a/../../b	/a/../../b	\b	b
+.	C:	C:	C:	
+.	c:	c:	c:	
+.	C:a	C:a	C:a	a
+.	c:x	c:x	c:x	x
+.	C:/	C:/	C:\	
+.	C:\	C:\	C:\	
+.	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+.	c:/a	c:/a	c:\a	a
+.	D:\x	D:\x	D:\x	x
+.	D:y	D:y	D:y	y
+.	\\server\share	\\server\share	\\server\share	
+.	\\server\share\	\\server\share\	\\server\share\	
+.	//server/share/a/..	//server/share/a/..	\\server\share\	..
+.	\\server	\\server	\\server	
+.	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+.	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+.	é:\a	é:\a	é:\a	a
+.	naïve.py	.\naïve.py	naïve.py	naïve.py
+.	a:b	a:b	a:b	b
+.	 	.\ 	 	 
+.	a b\c d	.\a b\c d	a b\c d	c d
+..		..\	..	
+..	.	..\.	..	.
+..	..	..\..	..\..	..
+..	a	..\a	..\a	a
+..	a.b	..\a.b	..\a.b	a.b
+..	a/b	..\a/b	..\a\b	b
+..	a\b\	..\a\b\	..\a\b	
+..	..\a	..\..\a	..\..\a	a
+..	a//b/./c/../d	..\a//b/./c/../d	..\a\b\d	d
+..	/	/	\	
+..	\a	\a	\a	a
+..	/a/../../b	/a/../../b	\b	b
+..	C:	C:	C:	
+..	c:	c:	c:	
+..	C:a	C:a	C:a	a
+..	c:x	c:x	c:x	x
+..	C:/	C:/	C:\	
+..	C:\	C:\	C:\	
+..	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+..	c:/a	c:/a	c:\a	a
+..	D:\x	D:\x	D:\x	x
+..	D:y	D:y	D:y	y
+..	\\server\share	\\server\share	\\server\share	
+..	\\server\share\	\\server\share\	\\server\share\	
+..	//server/share/a/..	//server/share/a/..	\\server\share\	..
+..	\\server	\\server	\\server	
+..	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+..	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+..	é:\a	é:\a	é:\a	a
+..	naïve.py	..\naïve.py	..\naïve.py	naïve.py
+..	a:b	a:b	a:b	b
+..	 	..\ 	..\ 	 
+..	a b\c d	..\a b\c d	..\a b\c d	c d
+a		a\	a	
+a	.	a\.	a	.
+a	..	a\..	.	..
+a	a	a\a	a\a	a
+a	a.b	a\a.b	a\a.b	a.b
+a	a/b	a\a/b	a\a\b	b
+a	a\b\	a\a\b\	a\a\b	
+a	..\a	a\..\a	a	a
+a	a//b/./c/../d	a\a//b/./c/../d	a\a\b\d	d
+a	/	/	\	
+a	\a	\a	\a	a
+a	/a/../../b	/a/../../b	\b	b
+a	C:	C:	C:	
+a	c:	c:	c:	
+a	C:a	C:a	C:a	a
+a	c:x	c:x	c:x	x
+a	C:/	C:/	C:\	
+a	C:\	C:\	C:\	
+a	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+a	c:/a	c:/a	c:\a	a
+a	D:\x	D:\x	D:\x	x
+a	D:y	D:y	D:y	y
+a	\\server\share	\\server\share	\\server\share	
+a	\\server\share\	\\server\share\	\\server\share\	
+a	//server/share/a/..	//server/share/a/..	\\server\share\	..
+a	\\server	\\server	\\server	
+a	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+a	é:\a	é:\a	é:\a	a
+a	naïve.py	a\naïve.py	a\naïve.py	naïve.py
+a	a:b	a:b	a:b	b
+a	 	a\ 	a\ 	 
+a	a b\c d	a\a b\c d	a\a b\c d	c d
+a.b		a.b\	a.b	
+a.b	.	a.b\.	a.b	.
+a.b	..	a.b\..	.	..
+a.b	a	a.b\a	a.b\a	a
+a.b	a.b	a.b\a.b	a.b\a.b	a.b
+a.b	a/b	a.b\a/b	a.b\a\b	b
+a.b	a\b\	a.b\a\b\	a.b\a\b	
+a.b	..\a	a.b\..\a	a	a
+a.b	a//b/./c/../d	a.b\a//b/./c/../d	a.b\a\b\d	d
+a.b	/	/	\	
+a.b	\a	\a	\a	a
+a.b	/a/../../b	/a/../../b	\b	b
+a.b	C:	C:	C:	
+a.b	c:	c:	c:	
+a.b	C:a	C:a	C:a	a
+a.b	c:x	c:x	c:x	x
+a.b	C:/	C:/	C:\	
+a.b	C:\	C:\	C:\	
+a.b	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+a.b	c:/a	c:/a	c:\a	a
+a.b	D:\x	D:\x	D:\x	x
+a.b	D:y	D:y	D:y	y
+a.b	\\server\share	\\server\share	\\server\share	
+a.b	\\server\share\	\\server\share\	\\server\share\	
+a.b	//server/share/a/..	//server/share/a/..	\\server\share\	..
+a.b	\\server	\\server	\\server	
+a.b	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+a.b	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+a.b	é:\a	é:\a	é:\a	a
+a.b	naïve.py	a.b\naïve.py	a.b\naïve.py	naïve.py
+a.b	a:b	a:b	a:b	b
+a.b	 	a.b\ 	a.b\ 	 
+a.b	a b\c d	a.b\a b\c d	a.b\a b\c d	c d
+a/b		a/b\	a\b	
+a/b	.	a/b\.	a\b	.
+a/b	..	a/b\..	a	..
+a/b	a	a/b\a	a\b\a	a
+a/b	a.b	a/b\a.b	a\b\a.b	a.b
+a/b	a/b	a/b\a/b	a\b\a\b	b
+a/b	a\b\	a/b\a\b\	a\b\a\b	
+a/b	..\a	a/b\..\a	a\a	a
+a/b	a//b/./c/../d	a/b\a//b/./c/../d	a\b\a\b\d	d
+a/b	/	/	\	
+a/b	\a	\a	\a	a
+a/b	/a/../../b	/a/../../b	\b	b
+a/b	C:	C:	C:	
+a/b	c:	c:	c:	
+a/b	C:a	C:a	C:a	a
+a/b	c:x	c:x	c:x	x
+a/b	C:/	C:/	C:\	
+a/b	C:\	C:\	C:\	
+a/b	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+a/b	c:/a	c:/a	c:\a	a
+a/b	D:\x	D:\x	D:\x	x
+a/b	D:y	D:y	D:y	y
+a/b	\\server\share	\\server\share	\\server\share	
+a/b	\\server\share\	\\server\share\	\\server\share\	
+a/b	//server/share/a/..	//server/share/a/..	\\server\share\	..
+a/b	\\server	\\server	\\server	
+a/b	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+a/b	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+a/b	é:\a	é:\a	é:\a	a
+a/b	naïve.py	a/b\naïve.py	a\b\naïve.py	naïve.py
+a/b	a:b	a:b	a:b	b
+a/b	 	a/b\ 	a\b\ 	 
+a/b	a b\c d	a/b\a b\c d	a\b\a b\c d	c d
+a\b\		a\b\	a\b	
+a\b\	.	a\b\.	a\b	.
+a\b\	..	a\b\..	a	..
+a\b\	a	a\b\a	a\b\a	a
+a\b\	a.b	a\b\a.b	a\b\a.b	a.b
+a\b\	a/b	a\b\a/b	a\b\a\b	b
+a\b\	a\b\	a\b\a\b\	a\b\a\b	
+a\b\	..\a	a\b\..\a	a\a	a
+a\b\	a//b/./c/../d	a\b\a//b/./c/../d	a\b\a\b\d	d
+a\b\	/	/	\	
+a\b\	\a	\a	\a	a
+a\b\	/a/../../b	/a/../../b	\b	b
+a\b\	C:	C:	C:	
+a\b\	c:	c:	c:	
+a\b\	C:a	C:a	C:a	a
+a\b\	c:x	c:x	c:x	x
+a\b\	C:/	C:/	C:\	
+a\b\	C:\	C:\	C:\	
+a\b\	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+a\b\	c:/a	c:/a	c:\a	a
+a\b\	D:\x	D:\x	D:\x	x
+a\b\	D:y	D:y	D:y	y
+a\b\	\\server\share	\\server\share	\\server\share	
+a\b\	\\server\share\	\\server\share\	\\server\share\	
+a\b\	//server/share/a/..	//server/share/a/..	\\server\share\	..
+a\b\	\\server	\\server	\\server	
+a\b\	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+a\b\	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+a\b\	é:\a	é:\a	é:\a	a
+a\b\	naïve.py	a\b\naïve.py	a\b\naïve.py	naïve.py
+a\b\	a:b	a:b	a:b	b
+a\b\	 	a\b\ 	a\b\ 	 
+a\b\	a b\c d	a\b\a b\c d	a\b\a b\c d	c d
+..\a		..\a\	..\a	
+..\a	.	..\a\.	..\a	.
+..\a	..	..\a\..	..	..
+..\a	a	..\a\a	..\a\a	a
+..\a	a.b	..\a\a.b	..\a\a.b	a.b
+..\a	a/b	..\a\a/b	..\a\a\b	b
+..\a	a\b\	..\a\a\b\	..\a\a\b	
+..\a	..\a	..\a\..\a	..\a	a
+..\a	a//b/./c/../d	..\a\a//b/./c/../d	..\a\a\b\d	d
+..\a	/	/	\	
+..\a	\a	\a	\a	a
+..\a	/a/../../b	/a/../../b	\b	b
+..\a	C:	C:	C:	
+..\a	c:	c:	c:	
+..\a	C:a	C:a	C:a	a
+..\a	c:x	c:x	c:x	x
+..\a	C:/	C:/	C:\	
+..\a	C:\	C:\	C:\	
+..\a	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+..\a	c:/a	c:/a	c:\a	a
+..\a	D:\x	D:\x	D:\x	x
+..\a	D:y	D:y	D:y	y
+..\a	\\server\share	\\server\share	\\server\share	
+..\a	\\server\share\	\\server\share\	\\server\share\	
+..\a	//server/share/a/..	//server/share/a/..	\\server\share\	..
+..\a	\\server	\\server	\\server	
+..\a	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+..\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+..\a	é:\a	é:\a	é:\a	a
+..\a	naïve.py	..\a\naïve.py	..\a\naïve.py	naïve.py
+..\a	a:b	a:b	a:b	b
+..\a	 	..\a\ 	..\a\ 	 
+..\a	a b\c d	..\a\a b\c d	..\a\a b\c d	c d
+a//b/./c/../d		a//b/./c/../d\	a\b\d	
+a//b/./c/../d	.	a//b/./c/../d\.	a\b\d	.
+a//b/./c/../d	..	a//b/./c/../d\..	a\b	..
+a//b/./c/../d	a	a//b/./c/../d\a	a\b\d\a	a
+a//b/./c/../d	a.b	a//b/./c/../d\a.b	a\b\d\a.b	a.b
+a//b/./c/../d	a/b	a//b/./c/../d\a/b	a\b\d\a\b	b
+a//b/./c/../d	a\b\	a//b/./c/../d\a\b\	a\b\d\a\b	
+a//b/./c/../d	..\a	a//b/./c/../d\..\a	a\b\a	a
+a//b/./c/../d	a//b/./c/../d	a//b/./c/../d\a//b/./c/../d	a\b\d\a\b\d	d
+a//b/./c/../d	/	/	\	
+a//b/./c/../d	\a	\a	\a	a
+a//b/./c/../d	/a/../../b	/a/../../b	\b	b
+a//b/./c/../d	C:	C:	C:	
+a//b/./c/../d	c:	c:	c:	
+a//b/./c/../d	C:a	C:a	C:a	a
+a//b/./c/../d	c:x	c:x	c:x	x
+a//b/./c/../d	C:/	C:/	C:\	
+a//b/./c/../d	C:\	C:\	C:\	
+a//b/./c/../d	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+a//b/./c/../d	c:/a	c:/a	c:\a	a
+a//b/./c/../d	D:\x	D:\x	D:\x	x
+a//b/./c/../d	D:y	D:y	D:y	y
+a//b/./c/../d	\\server\share	\\server\share	\\server\share	
+a//b/./c/../d	\\server\share\	\\server\share\	\\server\share\	
+a//b/./c/../d	//server/share/a/..	//server/share/a/..	\\server\share\	..
+a//b/./c/../d	\\server	\\server	\\server	
+a//b/./c/../d	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+a//b/./c/../d	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+a//b/./c/../d	é:\a	é:\a	é:\a	a
+a//b/./c/../d	naïve.py	a//b/./c/../d\naïve.py	a\b\d\naïve.py	naïve.py
+a//b/./c/../d	a:b	a:b	a:b	b
+a//b/./c/../d	 	a//b/./c/../d\ 	a\b\d\ 	 
+a//b/./c/../d	a b\c d	a//b/./c/../d\a b\c d	a\b\d\a b\c d	c d
+/		/	\	
+/	.	/.	\	.
+/	..	/..	\	..
+/	a	/a	\a	a
+/	a.b	/a.b	\a.b	a.b
+/	a/b	/a/b	\a\b	b
+/	a\b\	/a\b\	\a\b	
+/	..\a	/..\a	\a	a
+/	a//b/./c/../d	/a//b/./c/../d	\a\b\d	d
+/	/	/	\	
+/	\a	\a	\a	a
+/	/a/../../b	/a/../../b	\b	b
+/	C:	C:	C:	
+/	c:	c:	c:	
+/	C:a	C:a	C:a	a
+/	c:x	c:x	c:x	x
+/	C:/	C:/	C:\	
+/	C:\	C:\	C:\	
+/	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+/	c:/a	c:/a	c:\a	a
+/	D:\x	D:\x	D:\x	x
+/	D:y	D:y	D:y	y
+/	\\server\share	\\server\share	\\server\share	
+/	\\server\share\	\\server\share\	\\server\share\	
+/	//server/share/a/..	//server/share/a/..	\\server\share\	..
+/	\\server	\\server	\\server	
+/	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+/	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+/	é:\a	é:\a	é:\a	a
+/	naïve.py	/naïve.py	\naïve.py	naïve.py
+/	a:b	a:b	a:b	b
+/	 	/ 	\ 	 
+/	a b\c d	/a b\c d	\a b\c d	c d
+\a		\a\	\a	
+\a	.	\a\.	\a	.
+\a	..	\a\..	\	..
+\a	a	\a\a	\a\a	a
+\a	a.b	\a\a.b	\a\a.b	a.b
+\a	a/b	\a\a/b	\a\a\b	b
+\a	a\b\	\a\a\b\	\a\a\b	
+\a	..\a	\a\..\a	\a	a
+\a	a//b/./c/../d	\a\a//b/./c/../d	\a\a\b\d	d
+\a	/	/	\	
+\a	\a	\a	\a	a
+\a	/a/../../b	/a/../../b	\b	b
+\a	C:	C:	C:	
+\a	c:	c:	c:	
+\a	C:a	C:a	C:a	a
+\a	c:x	c:x	c:x	x
+\a	C:/	C:/	C:\	
+\a	C:\	C:\	C:\	
+\a	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+\a	c:/a	c:/a	c:\a	a
+\a	D:\x	D:\x	D:\x	x
+\a	D:y	D:y	D:y	y
+\a	\\server\share	\\server\share	\\server\share	
+\a	\\server\share\	\\server\share\	\\server\share\	
+\a	//server/share/a/..	//server/share/a/..	\\server\share\	..
+\a	\\server	\\server	\\server	
+\a	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+\a	é:\a	é:\a	é:\a	a
+\a	naïve.py	\a\naïve.py	\a\naïve.py	naïve.py
+\a	a:b	a:b	a:b	b
+\a	 	\a\ 	\a\ 	 
+\a	a b\c d	\a\a b\c d	\a\a b\c d	c d
+/a/../../b		/a/../../b\	\b	
+/a/../../b	.	/a/../../b\.	\b	.
+/a/../../b	..	/a/../../b\..	\	..
+/a/../../b	a	/a/../../b\a	\b\a	a
+/a/../../b	a.b	/a/../../b\a.b	\b\a.b	a.b
+/a/../../b	a/b	/a/../../b\a/b	\b\a\b	b
+/a/../../b	a\b\	/a/../../b\a\b\	\b\a\b	
+/a/../../b	..\a	/a/../../b\..\a	\a	a
+/a/../../b	a//b/./c/../d	/a/../../b\a//b/./c/../d	\b\a\b\d	d
+/a/../../b	/	/	\	
+/a/../../b	\a	\a	\a	a
+/a/../../b	/a/../../b	/a/../../b	\b	b
+/a/../../b	C:	C:	C:	
+/a/../../b	c:	c:	c:	
+/a/../../b	C:a	C:a	C:a	a
+/a/../../b	c:x	c:x	c:x	x
+/a/../../b	C:/	C:/	C:\	
+/a/../../b	C:\	C:\	C:\	
+/a/../../b	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+/a/../../b	c:/a	c:/a	c:\a	a
+/a/../../b	D:\x	D:\x	D:\x	x
+/a/../../b	D:y	D:y	D:y	y
+/a/../../b	\\server\share	\\server\share	\\server\share	
+/a/../../b	\\server\share\	\\server\share\	\\server\share\	
+/a/../../b	//server/share/a/..	//server/share/a/..	\\server\share\	..
+/a/../../b	\\server	\\server	\\server	
+/a/../../b	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+/a/../../b	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+/a/../../b	é:\a	é:\a	é:\a	a
+/a/../../b	naïve.py	/a/../../b\naïve.py	\b\naïve.py	naïve.py
+/a/../../b	a:b	a:b	a:b	b
+/a/../../b	 	/a/../../b\ 	\b\ 	 
+/a/../../b	a b\c d	/a/../../b\a b\c d	\b\a b\c d	c d
+C:		C:	C:	
+C:	.	C:.	C:	.
+C:	..	C:..	C:..	..
+C:	a	C:a	C:a	a
+C:	a.b	C:a.b	C:a.b	a.b
+C:	a/b	C:a/b	C:a\b	b
+C:	a\b\	C:a\b\	C:a\b	
+C:	..\a	C:..\a	C:..\a	a
+C:	a//b/./c/../d	C:a//b/./c/../d	C:a\b\d	d
+C:	/	C:/	C:\	
+C:	\a	C:\a	C:\a	a
+C:	/a/../../b	C:/a/../../b	C:\b	b
+C:	C:	C:	C:	
+C:	c:	c:	c:	
+C:	C:a	C:a	C:a	a
+C:	c:x	c:x	c:x	x
+C:	C:/	C:/	C:\	
+C:	C:\	C:\	C:\	
+C:	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+C:	c:/a	c:/a	c:\a	a
+C:	D:\x	D:\x	D:\x	x
+C:	D:y	D:y	D:y	y
+C:	\\server\share	\\server\share	\\server\share	
+C:	\\server\share\	\\server\share\	\\server\share\	
+C:	//server/share/a/..	//server/share/a/..	\\server\share\	..
+C:	\\server	\\server	\\server	
+C:	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+C:	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+C:	é:\a	é:\a	é:\a	a
+C:	naïve.py	C:naïve.py	C:naïve.py	naïve.py
+C:	a:b	a:b	a:b	b
+C:	 	C: 	C: 	 
+C:	a b\c d	C:a b\c d	C:a b\c d	c d
+c:		c:	c:	
+c:	.	c:.	c:	.
+c:	..	c:..	c:..	..
+c:	a	c:a	c:a	a
+c:	a.b	c:a.b	c:a.b	a.b
+c:	a/b	c:a/b	c:a\b	b
+c:	a\b\	c:a\b\	c:a\b	
+c:	..\a	c:..\a	c:..\a	a
+c:	a//b/./c/../d	c:a//b/./c/../d	c:a\b\d	d
+c:	/	c:/	c:\	
+c:	\a	c:\a	c:\a	a
+c:	/a/../../b	c:/a/../../b	c:\b	b
+c:	C:	C:	C:	
+c:	c:	c:	c:	
+c:	C:a	C:a	C:a	a
+c:	c:x	c:x	c:x	x
+c:	C:/	C:/	C:\	
+c:	C:\	C:\	C:\	
+c:	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+c:	c:/a	c:/a	c:\a	a
+c:	D:\x	D:\x	D:\x	x
+c:	D:y	D:y	D:y	y
+c:	\\server\share	\\server\share	\\server\share	
+c:	\\server\share\	\\server\share\	\\server\share\	
+c:	//server/share/a/..	//server/share/a/..	\\server\share\	..
+c:	\\server	\\server	\\server	
+c:	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+c:	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+c:	é:\a	é:\a	é:\a	a
+c:	naïve.py	c:naïve.py	c:naïve.py	naïve.py
+c:	a:b	a:b	a:b	b
+c:	 	c: 	c: 	 
+c:	a b\c d	c:a b\c d	c:a b\c d	c d
+C:a		C:a\	C:a	
+C:a	.	C:a\.	C:a	.
+C:a	..	C:a\..	C:	..
+C:a	a	C:a\a	C:a\a	a
+C:a	a.b	C:a\a.b	C:a\a.b	a.b
+C:a	a/b	C:a\a/b	C:a\a\b	b
+C:a	a\b\	C:a\a\b\	C:a\a\b	
+C:a	..\a	C:a\..\a	C:a	a
+C:a	a//b/./c/../d	C:a\a//b/./c/../d	C:a\a\b\d	d
+C:a	/	C:/	C:\	
+C:a	\a	C:\a	C:\a	a
+C:a	/a/../../b	C:/a/../../b	C:\b	b
+C:a	C:	C:a\	C:a	
+C:a	c:	c:a\	c:a	
+C:a	C:a	C:a\a	C:a\a	a
+C:a	c:x	c:a\x	c:a\x	x
+C:a	C:/	C:/	C:\	
+C:a	C:\	C:\	C:\	
+C:a	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+C:a	c:/a	c:/a	c:\a	a
+C:a	D:\x	D:\x	D:\x	x
+C:a	D:y	D:y	D:y	y
+C:a	\\server\share	\\server\share	\\server\share	
+C:a	\\server\share\	\\server\share\	\\server\share\	
+C:a	//server/share/a/..	//server/share/a/..	\\server\share\	..
+C:a	\\server	\\server	\\server	
+C:a	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+C:a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+C:a	é:\a	é:\a	é:\a	a
+C:a	naïve.py	C:a\naïve.py	C:a\naïve.py	naïve.py
+C:a	a:b	a:b	a:b	b
+C:a	 	C:a\ 	C:a\ 	 
+C:a	a b\c d	C:a\a b\c d	C:a\a b\c d	c d
+c:x		c:x\	c:x	
+c:x	.	c:x\.	c:x	.
+c:x	..	c:x\..	c:	..
+c:x	a	c:x\a	c:x\a	a
+c:x	a.b	c:x\a.b	c:x\a.b	a.b
+c:x	a/b	c:x\a/b	c:x\a\b	b
+c:x	a\b\	c:x\a\b\	c:x\a\b	
+c:x	..\a	c:x\..\a	c:a	a
+c:x	a//b/./c/../d	c:x\a//b/./c/../d	c:x\a\b\d	d
+c:x	/	c:/	c:\	
+c:x	\a	c:\a	c:\a	a
+c:x	/a/../../b	c:/a/../../b	c:\b	b
+c:x	C:	C:x\	C:x	
+c:x	c:	c:x\	c:x	
+c:x	C:a	C:x\a	C:x\a	a
+c:x	c:x	c:x\x	c:x\x	x
+c:x	C:/	C:/	C:\	
+c:x	C:\	C:\	C:\	
+c:x	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+c:x	c:/a	c:/a	c:\a	a
+c:x	D:\x	D:\x	D:\x	x
+c:x	D:y	D:y	D:y	y
+c:x	\\server\share	\\server\share	\\server\share	
+c:x	\\server\share\	\\server\share\	\\server\share\	
+c:x	//server/share/a/..	//server/share/a/..	\\server\share\	..
+c:x	\\server	\\server	\\server	
+c:x	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+c:x	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+c:x	é:\a	é:\a	é:\a	a
+c:x	naïve.py	c:x\naïve.py	c:x\naïve.py	naïve.py
+c:x	a:b	a:b	a:b	b
+c:x	 	c:x\ 	c:x\ 	 
+c:x	a b\c d	c:x\a b\c d	c:x\a b\c d	c d
+C:/		C:/	C:\	
+C:/	.	C:/.	C:\	.
+C:/	..	C:/..	C:\	..
+C:/	a	C:/a	C:\a	a
+C:/	a.b	C:/a.b	C:\a.b	a.b
+C:/	a/b	C:/a/b	C:\a\b	b
+C:/	a\b\	C:/a\b\	C:\a\b	
+C:/	..\a	C:/..\a	C:\a	a
+C:/	a//b/./c/../d	C:/a//b/./c/../d	C:\a\b\d	d
+C:/	/	C:/	C:\	
+C:/	\a	C:\a	C:\a	a
+C:/	/a/../../b	C:/a/../../b	C:\b	b
+C:/	C:	C:/	C:\	
+C:/	c:	c:/	c:\	
+C:/	C:a	C:/a	C:\a	a
+C:/	c:x	c:/x	c:\x	x
+C:/	C:/	C:/	C:\	
+C:/	C:\	C:\	C:\	
+C:/	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+C:/	c:/a	c:/a	c:\a	a
+C:/	D:\x	D:\x	D:\x	x
+C:/	D:y	D:y	D:y	y
+C:/	\\server\share	\\server\share	\\server\share	
+C:/	\\server\share\	\\server\share\	\\server\share\	
+C:/	//server/share/a/..	//server/share/a/..	\\server\share\	..
+C:/	\\server	\\server	\\server	
+C:/	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+C:/	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+C:/	é:\a	é:\a	é:\a	a
+C:/	naïve.py	C:/naïve.py	C:\naïve.py	naïve.py
+C:/	a:b	a:b	a:b	b
+C:/	 	C:/ 	C:\ 	 
+C:/	a b\c d	C:/a b\c d	C:\a b\c d	c d
+C:\		C:\	C:\	
+C:\	.	C:\.	C:\	.
+C:\	..	C:\..	C:\	..
+C:\	a	C:\a	C:\a	a
+C:\	a.b	C:\a.b	C:\a.b	a.b
+C:\	a/b	C:\a/b	C:\a\b	b
+C:\	a\b\	C:\a\b\	C:\a\b	
+C:\	..\a	C:\..\a	C:\a	a
+C:\	a//b/./c/../d	C:\a//b/./c/../d	C:\a\b\d	d
+C:\	/	C:/	C:\	
+C:\	\a	C:\a	C:\a	a
+C:\	/a/../../b	C:/a/../../b	C:\b	b
+C:\	C:	C:\	C:\	
+C:\	c:	c:\	c:\	
+C:\	C:a	C:\a	C:\a	a
+C:\	c:x	c:\x	c:\x	x
+C:\	C:/	C:/	C:\	
+C:\	C:\	C:\	C:\	
+C:\	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+C:\	c:/a	c:/a	c:\a	a
+C:\	D:\x	D:\x	D:\x	x
+C:\	D:y	D:y	D:y	y
+C:\	\\server\share	\\server\share	\\server\share	
+C:\	\\server\share\	\\server\share\	\\server\share\	
+C:\	//server/share/a/..	//server/share/a/..	\\server\share\	..
+C:\	\\server	\\server	\\server	
+C:\	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+C:\	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+C:\	é:\a	é:\a	é:\a	a
+C:\	naïve.py	C:\naïve.py	C:\naïve.py	naïve.py
+C:\	a:b	a:b	a:b	b
+C:\	 	C:\ 	C:\ 	 
+C:\	a b\c d	C:\a b\c d	C:\a b\c d	c d
+C:\a\b.py		C:\a\b.py\	C:\a\b.py	
+C:\a\b.py	.	C:\a\b.py\.	C:\a\b.py	.
+C:\a\b.py	..	C:\a\b.py\..	C:\a	..
+C:\a\b.py	a	C:\a\b.py\a	C:\a\b.py\a	a
+C:\a\b.py	a.b	C:\a\b.py\a.b	C:\a\b.py\a.b	a.b
+C:\a\b.py	a/b	C:\a\b.py\a/b	C:\a\b.py\a\b	b
+C:\a\b.py	a\b\	C:\a\b.py\a\b\	C:\a\b.py\a\b	
+C:\a\b.py	..\a	C:\a\b.py\..\a	C:\a\a	a
+C:\a\b.py	a//b/./c/../d	C:\a\b.py\a//b/./c/../d	C:\a\b.py\a\b\d	d
+C:\a\b.py	/	C:/	C:\	
+C:\a\b.py	\a	C:\a	C:\a	a
+C:\a\b.py	/a/../../b	C:/a/../../b	C:\b	b
+C:\a\b.py	C:	C:\a\b.py\	C:\a\b.py	
+C:\a\b.py	c:	c:\a\b.py\	c:\a\b.py	
+C:\a\b.py	C:a	C:\a\b.py\a	C:\a\b.py\a	a
+C:\a\b.py	c:x	c:\a\b.py\x	c:\a\b.py\x	x
+C:\a\b.py	C:/	C:/	C:\	
+C:\a\b.py	C:\	C:\	C:\	
+C:\a\b.py	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+C:\a\b.py	c:/a	c:/a	c:\a	a
+C:\a\b.py	D:\x	D:\x	D:\x	x
+C:\a\b.py	D:y	D:y	D:y	y
+C:\a\b.py	\\server\share	\\server\share	\\server\share	
+C:\a\b.py	\\server\share\	\\server\share\	\\server\share\	
+C:\a\b.py	//server/share/a/..	//server/share/a/..	\\server\share\	..
+C:\a\b.py	\\server	\\server	\\server	
+C:\a\b.py	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+C:\a\b.py	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+C:\a\b.py	é:\a	é:\a	é:\a	a
+C:\a\b.py	naïve.py	C:\a\b.py\naïve.py	C:\a\b.py\naïve.py	naïve.py
+C:\a\b.py	a:b	a:b	a:b	b
+C:\a\b.py	 	C:\a\b.py\ 	C:\a\b.py\ 	 
+C:\a\b.py	a b\c d	C:\a\b.py\a b\c d	C:\a\b.py\a b\c d	c d
+c:/a		c:/a\	c:\a	
+c:/a	.	c:/a\.	c:\a	.
+c:/a	..	c:/a\..	c:\	..
+c:/a	a	c:/a\a	c:\a\a	a
+c:/a	a.b	c:/a\a.b	c:\a\a.b	a.b
+c:/a	a/b	c:/a\a/b	c:\a\a\b	b
+c:/a	a\b\	c:/a\a\b\	c:\a\a\b	
+c:/a	..\a	c:/a\..\a	c:\a	a
+c:/a	a//b/./c/../d	c:/a\a//b/./c/../d	c:\a\a\b\d	d
+c:/a	/	c:/	c:\	
+c:/a	\a	c:\a	c:\a	a
+c:/a	/a/../../b	c:/a/../../b	c:\b	b
+c:/a	C:	C:/a\	C:\a	
+c:/a	c:	c:/a\	c:\a	
+c:/a	C:a	C:/a\a	C:\a\a	a
+c:/a	c:x	c:/a\x	c:\a\x	x
+c:/a	C:/	C:/	C:\	
+c:/a	C:\	C:\	C:\	
+c:/a	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+c:/a	c:/a	c:/a	c:\a	a
+c:/a	D:\x	D:\x	D:\x	x
+c:/a	D:y	D:y	D:y	y
+c:/a	\\server\share	\\server\share	\\server\share	
+c:/a	\\server\share\	\\server\share\	\\server\share\	
+c:/a	//server/share/a/..	//server/share/a/..	\\server\share\	..
+c:/a	\\server	\\server	\\server	
+c:/a	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+c:/a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+c:/a	é:\a	é:\a	é:\a	a
+c:/a	naïve.py	c:/a\naïve.py	c:\a\naïve.py	naïve.py
+c:/a	a:b	a:b	a:b	b
+c:/a	 	c:/a\ 	c:\a\ 	 
+c:/a	a b\c d	c:/a\a b\c d	c:\a\a b\c d	c d
+D:\x		D:\x\	D:\x	
+D:\x	.	D:\x\.	D:\x	.
+D:\x	..	D:\x\..	D:\	..
+D:\x	a	D:\x\a	D:\x\a	a
+D:\x	a.b	D:\x\a.b	D:\x\a.b	a.b
+D:\x	a/b	D:\x\a/b	D:\x\a\b	b
+D:\x	a\b\	D:\x\a\b\	D:\x\a\b	
+D:\x	..\a	D:\x\..\a	D:\a	a
+D:\x	a//b/./c/../d	D:\x\a//b/./c/../d	D:\x\a\b\d	d
+D:\x	/	D:/	D:\	
+D:\x	\a	D:\a	D:\a	a
+D:\x	/a/../../b	D:/a/../../b	D:\b	b
+D:\x	C:	C:	C:	
+D:\x	c:	c:	c:	
+D:\x	C:a	C:a	C:a	a
+D:\x	c:x	c:x	c:x	x
+D:\x	C:/	C:/	C:\	
+D:\x	C:\	C:\	C:\	
+D:\x	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+D:\x	c:/a	c:/a	c:\a	a
+D:\x	D:\x	D:\x	D:\x	x
+D:\x	D:y	D:\x\y	D:\x\y	y
+D:\x	\\server\share	\\server\share	\\server\share	
+D:\x	\\server\share\	\\server\share\	\\server\share\	
+D:\x	//server/share/a/..	//server/share/a/..	\\server\share\	..
+D:\x	\\server	\\server	\\server	
+D:\x	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+D:\x	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+D:\x	é:\a	é:\a	é:\a	a
+D:\x	naïve.py	D:\x\naïve.py	D:\x\naïve.py	naïve.py
+D:\x	a:b	a:b	a:b	b
+D:\x	 	D:\x\ 	D:\x\ 	 
+D:\x	a b\c d	D:\x\a b\c d	D:\x\a b\c d	c d
+D:y		D:y\	D:y	
+D:y	.	D:y\.	D:y	.
+D:y	..	D:y\..	D:	..
+D:y	a	D:y\a	D:y\a	a
+D:y	a.b	D:y\a.b	D:y\a.b	a.b
+D:y	a/b	D:y\a/b	D:y\a\b	b
+D:y	a\b\	D:y\a\b\	D:y\a\b	
+D:y	..\a	D:y\..\a	D:a	a
+D:y	a//b/./c/../d	D:y\a//b/./c/../d	D:y\a\b\d	d
+D:y	/	D:/	D:\	
+D:y	\a	D:\a	D:\a	a
+D:y	/a/../../b	D:/a/../../b	D:\b	b
+D:y	C:	C:	C:	
+D:y	c:	c:	c:	
+D:y	C:a	C:a	C:a	a
+D:y	c:x	c:x	c:x	x
+D:y	C:/	C:/	C:\	
+D:y	C:\	C:\	C:\	
+D:y	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+D:y	c:/a	c:/a	c:\a	a
+D:y	D:\x	D:\x	D:\x	x
+D:y	D:y	D:y\y	D:y\y	y
+D:y	\\server\share	\\server\share	\\server\share	
+D:y	\\server\share\	\\server\share\	\\server\share\	
+D:y	//server/share/a/..	//server/share/a/..	\\server\share\	..
+D:y	\\server	\\server	\\server	
+D:y	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+D:y	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+D:y	é:\a	é:\a	é:\a	a
+D:y	naïve.py	D:y\naïve.py	D:y\naïve.py	naïve.py
+D:y	a:b	a:b	a:b	b
+D:y	 	D:y\ 	D:y\ 	 
+D:y	a b\c d	D:y\a b\c d	D:y\a b\c d	c d
+\\server\share		\\server\share	\\server\share	
+\\server\share	.	\\server\share\.	\\server\share\	.
+\\server\share	..	\\server\share\..	\\server\share\	..
+\\server\share	a	\\server\share\a	\\server\share\a	a
+\\server\share	a.b	\\server\share\a.b	\\server\share\a.b	a.b
+\\server\share	a/b	\\server\share\a/b	\\server\share\a\b	b
+\\server\share	a\b\	\\server\share\a\b\	\\server\share\a\b	
+\\server\share	..\a	\\server\share\..\a	\\server\share\a	a
+\\server\share	a//b/./c/../d	\\server\share\a//b/./c/../d	\\server\share\a\b\d	d
+\\server\share	/	\\server\share/	\\server\share\	
+\\server\share	\a	\\server\share\a	\\server\share\a	a
+\\server\share	/a/../../b	\\server\share/a/../../b	\\server\share\b	b
+\\server\share	C:	C:	C:	
+\\server\share	c:	c:	c:	
+\\server\share	C:a	C:a	C:a	a
+\\server\share	c:x	c:x	c:x	x
+\\server\share	C:/	C:/	C:\	
+\\server\share	C:\	C:\	C:\	
+\\server\share	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+\\server\share	c:/a	c:/a	c:\a	a
+\\server\share	D:\x	D:\x	D:\x	x
+\\server\share	D:y	D:y	D:y	y
+\\server\share	\\server\share	\\server\share	\\server\share	
+\\server\share	\\server\share\	\\server\share\	\\server\share\	
+\\server\share	//server/share/a/..	//server/share/a/..	\\server\share\	..
+\\server\share	\\server	\\server	\\server	
+\\server\share	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+\\server\share	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+\\server\share	é:\a	é:\a	é:\a	a
+\\server\share	naïve.py	\\server\share\naïve.py	\\server\share\naïve.py	naïve.py
+\\server\share	a:b	a:b	a:b	b
+\\server\share	 	\\server\share\ 	\\server\share\ 	 
+\\server\share	a b\c d	\\server\share\a b\c d	\\server\share\a b\c d	c d
+\\server\share\		\\server\share\	\\server\share\	
+\\server\share\	.	\\server\share\.	\\server\share\	.
+\\server\share\	..	\\server\share\..	\\server\share\	..
+\\server\share\	a	\\server\share\a	\\server\share\a	a
+\\server\share\	a.b	\\server\share\a.b	\\server\share\a.b	a.b
+\\server\share\	a/b	\\server\share\a/b	\\server\share\a\b	b
+\\server\share\	a\b\	\\server\share\a\b\	\\server\share\a\b	
+\\server\share\	..\a	\\server\share\..\a	\\server\share\a	a
+\\server\share\	a//b/./c/../d	\\server\share\a//b/./c/../d	\\server\share\a\b\d	d
+\\server\share\	/	\\server\share/	\\server\share\	
+\\server\share\	\a	\\server\share\a	\\server\share\a	a
+\\server\share\	/a/../../b	\\server\share/a/../../b	\\server\share\b	b
+\\server\share\	C:	C:	C:	
+\\server\share\	c:	c:	c:	
+\\server\share\	C:a	C:a	C:a	a
+\\server\share\	c:x	c:x	c:x	x
+\\server\share\	C:/	C:/	C:\	
+\\server\share\	C:\	C:\	C:\	
+\\server\share\	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+\\server\share\	c:/a	c:/a	c:\a	a
+\\server\share\	D:\x	D:\x	D:\x	x
+\\server\share\	D:y	D:y	D:y	y
+\\server\share\	\\server\share	\\server\share\	\\server\share\	
+\\server\share\	\\server\share\	\\server\share\	\\server\share\	
+\\server\share\	//server/share/a/..	//server/share/a/..	\\server\share\	..
+\\server\share\	\\server	\\server	\\server	
+\\server\share\	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+\\server\share\	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+\\server\share\	é:\a	é:\a	é:\a	a
+\\server\share\	naïve.py	\\server\share\naïve.py	\\server\share\naïve.py	naïve.py
+\\server\share\	a:b	a:b	a:b	b
+\\server\share\	 	\\server\share\ 	\\server\share\ 	 
+\\server\share\	a b\c d	\\server\share\a b\c d	\\server\share\a b\c d	c d
+//server/share/a/..		//server/share/a/..\	\\server\share\	
+//server/share/a/..	.	//server/share/a/..\.	\\server\share\	.
+//server/share/a/..	..	//server/share/a/..\..	\\server\share\	..
+//server/share/a/..	a	//server/share/a/..\a	\\server\share\a	a
+//server/share/a/..	a.b	//server/share/a/..\a.b	\\server\share\a.b	a.b
+//server/share/a/..	a/b	//server/share/a/..\a/b	\\server\share\a\b	b
+//server/share/a/..	a\b\	//server/share/a/..\a\b\	\\server\share\a\b	
+//server/share/a/..	..\a	//server/share/a/..\..\a	\\server\share\a	a
+//server/share/a/..	a//b/./c/../d	//server/share/a/..\a//b/./c/../d	\\server\share\a\b\d	d
+//server/share/a/..	/	//server/share/	\\server\share\	
+//server/share/a/..	\a	//server/share\a	\\server\share\a	a
+//server/share/a/..	/a/../../b	//server/share/a/../../b	\\server\share\b	b
+//server/share/a/..	C:	C:	C:	
+//server/share/a/..	c:	c:	c:	
+//server/share/a/..	C:a	C:a	C:a	a
+//server/share/a/..	c:x	c:x	c:x	x
+//server/share/a/..	C:/	C:/	C:\	
+//server/share/a/..	C:\	C:\	C:\	
+//server/share/a/..	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+//server/share/a/..	c:/a	c:/a	c:\a	a
+//server/share/a/..	D:\x	D:\x	D:\x	x
+//server/share/a/..	D:y	D:y	D:y	y
+//server/share/a/..	\\server\share	\\server\share	\\server\share	
+//server/share/a/..	\\server\share\	\\server\share\	\\server\share\	
+//server/share/a/..	//server/share/a/..	//server/share/a/..	\\server\share\	..
+//server/share/a/..	\\server	\\server	\\server	
+//server/share/a/..	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+//server/share/a/..	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+//server/share/a/..	é:\a	é:\a	é:\a	a
+//server/share/a/..	naïve.py	//server/share/a/..\naïve.py	\\server\share\naïve.py	naïve.py
+//server/share/a/..	a:b	a:b	a:b	b
+//server/share/a/..	 	//server/share/a/..\ 	\\server\share\ 	 
+//server/share/a/..	a b\c d	//server/share/a/..\a b\c d	\\server\share\a b\c d	c d
+\\server		\\server	\\server	
+\\server	.	\\server\.	\\server\.	
+\\server	..	\\server\..	\\server\..	
+\\server	a	\\server\a	\\server\a	
+\\server	a.b	\\server\a.b	\\server\a.b	
+\\server	a/b	\\server\a/b	\\server\a\b	b
+\\server	a\b\	\\server\a\b\	\\server\a\b	
+\\server	..\a	\\server\..\a	\\server\..\a	a
+\\server	a//b/./c/../d	\\server\a//b/./c/../d	\\server\a\b\d	d
+\\server	/	\\server/	\\server\	
+\\server	\a	\\server\a	\\server\a	
+\\server	/a/../../b	\\server/a/../../b	\\server\a\b	b
+\\server	C:	C:	C:	
+\\server	c:	c:	c:	
+\\server	C:a	C:a	C:a	a
+\\server	c:x	c:x	c:x	x
+\\server	C:/	C:/	C:\	
+\\server	C:\	C:\	C:\	
+\\server	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+\\server	c:/a	c:/a	c:\a	a
+\\server	D:\x	D:\x	D:\x	x
+\\server	D:y	D:y	D:y	y
+\\server	\\server\share	\\server\share	\\server\share	
+\\server	\\server\share\	\\server\share\	\\server\share\	
+\\server	//server/share/a/..	//server/share/a/..	\\server\share\	..
+\\server	\\server	\\server	\\server	
+\\server	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+\\server	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+\\server	é:\a	é:\a	é:\a	a
+\\server	naïve.py	\\server\naïve.py	\\server\naïve.py	
+\\server	a:b	a:b	a:b	b
+\\server	 	\\server\ 	\\server\ 	
+\\server	a b\c d	\\server\a b\c d	\\server\a b\c d	c d
+\\?\C:\a		\\?\C:\a\	\\?\C:\a	
+\\?\C:\a	.	\\?\C:\a\.	\\?\C:\a	.
+\\?\C:\a	..	\\?\C:\a\..	\\?\C:\	..
+\\?\C:\a	a	\\?\C:\a\a	\\?\C:\a\a	a
+\\?\C:\a	a.b	\\?\C:\a\a.b	\\?\C:\a\a.b	a.b
+\\?\C:\a	a/b	\\?\C:\a\a/b	\\?\C:\a\a\b	b
+\\?\C:\a	a\b\	\\?\C:\a\a\b\	\\?\C:\a\a\b	
+\\?\C:\a	..\a	\\?\C:\a\..\a	\\?\C:\a	a
+\\?\C:\a	a//b/./c/../d	\\?\C:\a\a//b/./c/../d	\\?\C:\a\a\b\d	d
+\\?\C:\a	/	\\?\C:/	\\?\C:\	
+\\?\C:\a	\a	\\?\C:\a	\\?\C:\a	a
+\\?\C:\a	/a/../../b	\\?\C:/a/../../b	\\?\C:\b	b
+\\?\C:\a	C:	C:	C:	
+\\?\C:\a	c:	c:	c:	
+\\?\C:\a	C:a	C:a	C:a	a
+\\?\C:\a	c:x	c:x	c:x	x
+\\?\C:\a	C:/	C:/	C:\	
+\\?\C:\a	C:\	C:\	C:\	
+\\?\C:\a	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+\\?\C:\a	c:/a	c:/a	c:\a	a
+\\?\C:\a	D:\x	D:\x	D:\x	x
+\\?\C:\a	D:y	D:y	D:y	y
+\\?\C:\a	\\server\share	\\server\share	\\server\share	
+\\?\C:\a	\\server\share\	\\server\share\	\\server\share\	
+\\?\C:\a	//server/share/a/..	//server/share/a/..	\\server\share\	..
+\\?\C:\a	\\server	\\server	\\server	
+\\?\C:\a	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+\\?\C:\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+\\?\C:\a	é:\a	é:\a	é:\a	a
+\\?\C:\a	naïve.py	\\?\C:\a\naïve.py	\\?\C:\a\naïve.py	naïve.py
+\\?\C:\a	a:b	a:b	a:b	b
+\\?\C:\a	 	\\?\C:\a\ 	\\?\C:\a\ 	 
+\\?\C:\a	a b\c d	\\?\C:\a\a b\c d	\\?\C:\a\a b\c d	c d
+\\?\UNC\server\share\a		\\?\UNC\server\share\a\	\\?\UNC\server\share\a	
+\\?\UNC\server\share\a	.	\\?\UNC\server\share\a\.	\\?\UNC\server\share\a	.
+\\?\UNC\server\share\a	..	\\?\UNC\server\share\a\..	\\?\UNC\server\share\	..
+\\?\UNC\server\share\a	a	\\?\UNC\server\share\a\a	\\?\UNC\server\share\a\a	a
+\\?\UNC\server\share\a	a.b	\\?\UNC\server\share\a\a.b	\\?\UNC\server\share\a\a.b	a.b
+\\?\UNC\server\share\a	a/b	\\?\UNC\server\share\a\a/b	\\?\UNC\server\share\a\a\b	b
+\\?\UNC\server\share\a	a\b\	\\?\UNC\server\share\a\a\b\	\\?\UNC\server\share\a\a\b	
+\\?\UNC\server\share\a	..\a	\\?\UNC\server\share\a\..\a	\\?\UNC\server\share\a	a
+\\?\UNC\server\share\a	a//b/./c/../d	\\?\UNC\server\share\a\a//b/./c/../d	\\?\UNC\server\share\a\a\b\d	d
+\\?\UNC\server\share\a	/	\\?\UNC\server\share/	\\?\UNC\server\share\	
+\\?\UNC\server\share\a	\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+\\?\UNC\server\share\a	/a/../../b	\\?\UNC\server\share/a/../../b	\\?\UNC\server\share\b	b
+\\?\UNC\server\share\a	C:	C:	C:	
+\\?\UNC\server\share\a	c:	c:	c:	
+\\?\UNC\server\share\a	C:a	C:a	C:a	a
+\\?\UNC\server\share\a	c:x	c:x	c:x	x
+\\?\UNC\server\share\a	C:/	C:/	C:\	
+\\?\UNC\server\share\a	C:\	C:\	C:\	
+\\?\UNC\server\share\a	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+\\?\UNC\server\share\a	c:/a	c:/a	c:\a	a
+\\?\UNC\server\share\a	D:\x	D:\x	D:\x	x
+\\?\UNC\server\share\a	D:y	D:y	D:y	y
+\\?\UNC\server\share\a	\\server\share	\\server\share	\\server\share	
+\\?\UNC\server\share\a	\\server\share\	\\server\share\	\\server\share\	
+\\?\UNC\server\share\a	//server/share/a/..	//server/share/a/..	\\server\share\	..
+\\?\UNC\server\share\a	\\server	\\server	\\server	
+\\?\UNC\server\share\a	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+\\?\UNC\server\share\a	é:\a	é:\a	é:\a	a
+\\?\UNC\server\share\a	naïve.py	\\?\UNC\server\share\a\naïve.py	\\?\UNC\server\share\a\naïve.py	naïve.py
+\\?\UNC\server\share\a	a:b	a:b	a:b	b
+\\?\UNC\server\share\a	 	\\?\UNC\server\share\a\ 	\\?\UNC\server\share\a\ 	 
+\\?\UNC\server\share\a	a b\c d	\\?\UNC\server\share\a\a b\c d	\\?\UNC\server\share\a\a b\c d	c d
+é:\a		é:\a\	é:\a	
+é:\a	.	é:\a\.	é:\a	.
+é:\a	..	é:\a\..	é:\	..
+é:\a	a	é:\a\a	é:\a\a	a
+é:\a	a.b	é:\a\a.b	é:\a\a.b	a.b
+é:\a	a/b	é:\a\a/b	é:\a\a\b	b
+é:\a	a\b\	é:\a\a\b\	é:\a\a\b	
+é:\a	..\a	é:\a\..\a	é:\a	a
+é:\a	a//b/./c/../d	é:\a\a//b/./c/../d	é:\a\a\b\d	d
+é:\a	/	é:/	é:\	
+é:\a	\a	é:\a	é:\a	a
+é:\a	/a/../../b	é:/a/../../b	é:\b	b
+é:\a	C:	C:	C:	
+é:\a	c:	c:	c:	
+é:\a	C:a	C:a	C:a	a
+é:\a	c:x	c:x	c:x	x
+é:\a	C:/	C:/	C:\	
+é:\a	C:\	C:\	C:\	
+é:\a	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+é:\a	c:/a	c:/a	c:\a	a
+é:\a	D:\x	D:\x	D:\x	x
+é:\a	D:y	D:y	D:y	y
+é:\a	\\server\share	\\server\share	\\server\share	
+é:\a	\\server\share\	\\server\share\	\\server\share\	
+é:\a	//server/share/a/..	//server/share/a/..	\\server\share\	..
+é:\a	\\server	\\server	\\server	
+é:\a	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+é:\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+é:\a	é:\a	é:\a	é:\a	a
+é:\a	naïve.py	é:\a\naïve.py	é:\a\naïve.py	naïve.py
+é:\a	a:b	a:b	a:b	b
+é:\a	 	é:\a\ 	é:\a\ 	 
+é:\a	a b\c d	é:\a\a b\c d	é:\a\a b\c d	c d
+naïve.py		naïve.py\	naïve.py	
+naïve.py	.	naïve.py\.	naïve.py	.
+naïve.py	..	naïve.py\..	.	..
+naïve.py	a	naïve.py\a	naïve.py\a	a
+naïve.py	a.b	naïve.py\a.b	naïve.py\a.b	a.b
+naïve.py	a/b	naïve.py\a/b	naïve.py\a\b	b
+naïve.py	a\b\	naïve.py\a\b\	naïve.py\a\b	
+naïve.py	..\a	naïve.py\..\a	a	a
+naïve.py	a//b/./c/../d	naïve.py\a//b/./c/../d	naïve.py\a\b\d	d
+naïve.py	/	/	\	
+naïve.py	\a	\a	\a	a
+naïve.py	/a/../../b	/a/../../b	\b	b
+naïve.py	C:	C:	C:	
+naïve.py	c:	c:	c:	
+naïve.py	C:a	C:a	C:a	a
+naïve.py	c:x	c:x	c:x	x
+naïve.py	C:/	C:/	C:\	
+naïve.py	C:\	C:\	C:\	
+naïve.py	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+naïve.py	c:/a	c:/a	c:\a	a
+naïve.py	D:\x	D:\x	D:\x	x
+naïve.py	D:y	D:y	D:y	y
+naïve.py	\\server\share	\\server\share	\\server\share	
+naïve.py	\\server\share\	\\server\share\	\\server\share\	
+naïve.py	//server/share/a/..	//server/share/a/..	\\server\share\	..
+naïve.py	\\server	\\server	\\server	
+naïve.py	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+naïve.py	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+naïve.py	é:\a	é:\a	é:\a	a
+naïve.py	naïve.py	naïve.py\naïve.py	naïve.py\naïve.py	naïve.py
+naïve.py	a:b	a:b	a:b	b
+naïve.py	 	naïve.py\ 	naïve.py\ 	 
+naïve.py	a b\c d	naïve.py\a b\c d	naïve.py\a b\c d	c d
+a:b		a:b\	a:b	
+a:b	.	a:b\.	a:b	.
+a:b	..	a:b\..	a:	..
+a:b	a	a:b\a	a:b\a	a
+a:b	a.b	a:b\a.b	a:b\a.b	a.b
+a:b	a/b	a:b\a/b	a:b\a\b	b
+a:b	a\b\	a:b\a\b\	a:b\a\b	
+a:b	..\a	a:b\..\a	a:a	a
+a:b	a//b/./c/../d	a:b\a//b/./c/../d	a:b\a\b\d	d
+a:b	/	a:/	a:\	
+a:b	\a	a:\a	a:\a	a
+a:b	/a/../../b	a:/a/../../b	a:\b	b
+a:b	C:	C:	C:	
+a:b	c:	c:	c:	
+a:b	C:a	C:a	C:a	a
+a:b	c:x	c:x	c:x	x
+a:b	C:/	C:/	C:\	
+a:b	C:\	C:\	C:\	
+a:b	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+a:b	c:/a	c:/a	c:\a	a
+a:b	D:\x	D:\x	D:\x	x
+a:b	D:y	D:y	D:y	y
+a:b	\\server\share	\\server\share	\\server\share	
+a:b	\\server\share\	\\server\share\	\\server\share\	
+a:b	//server/share/a/..	//server/share/a/..	\\server\share\	..
+a:b	\\server	\\server	\\server	
+a:b	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+a:b	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+a:b	é:\a	é:\a	é:\a	a
+a:b	naïve.py	a:b\naïve.py	a:b\naïve.py	naïve.py
+a:b	a:b	a:b\b	a:b\b	b
+a:b	 	a:b\ 	a:b\ 	 
+a:b	a b\c d	a:b\a b\c d	a:b\a b\c d	c d
+ 		 \	 	
+ 	.	 \.	 	.
+ 	..	 \..	.	..
+ 	a	 \a	 \a	a
+ 	a.b	 \a.b	 \a.b	a.b
+ 	a/b	 \a/b	 \a\b	b
+ 	a\b\	 \a\b\	 \a\b	
+ 	..\a	 \..\a	a	a
+ 	a//b/./c/../d	 \a//b/./c/../d	 \a\b\d	d
+ 	/	/	\	
+ 	\a	\a	\a	a
+ 	/a/../../b	/a/../../b	\b	b
+ 	C:	C:	C:	
+ 	c:	c:	c:	
+ 	C:a	C:a	C:a	a
+ 	c:x	c:x	c:x	x
+ 	C:/	C:/	C:\	
+ 	C:\	C:\	C:\	
+ 	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+ 	c:/a	c:/a	c:\a	a
+ 	D:\x	D:\x	D:\x	x
+ 	D:y	D:y	D:y	y
+ 	\\server\share	\\server\share	\\server\share	
+ 	\\server\share\	\\server\share\	\\server\share\	
+ 	//server/share/a/..	//server/share/a/..	\\server\share\	..
+ 	\\server	\\server	\\server	
+ 	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+ 	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+ 	é:\a	é:\a	é:\a	a
+ 	naïve.py	 \naïve.py	 \naïve.py	naïve.py
+ 	a:b	a:b	a:b	b
+ 	 	 \ 	 \ 	 
+ 	a b\c d	 \a b\c d	 \a b\c d	c d
+a b\c d		a b\c d\	a b\c d	
+a b\c d	.	a b\c d\.	a b\c d	.
+a b\c d	..	a b\c d\..	a b	..
+a b\c d	a	a b\c d\a	a b\c d\a	a
+a b\c d	a.b	a b\c d\a.b	a b\c d\a.b	a.b
+a b\c d	a/b	a b\c d\a/b	a b\c d\a\b	b
+a b\c d	a\b\	a b\c d\a\b\	a b\c d\a\b	
+a b\c d	..\a	a b\c d\..\a	a b\a	a
+a b\c d	a//b/./c/../d	a b\c d\a//b/./c/../d	a b\c d\a\b\d	d
+a b\c d	/	/	\	
+a b\c d	\a	\a	\a	a
+a b\c d	/a/../../b	/a/../../b	\b	b
+a b\c d	C:	C:	C:	
+a b\c d	c:	c:	c:	
+a b\c d	C:a	C:a	C:a	a
+a b\c d	c:x	c:x	c:x	x
+a b\c d	C:/	C:/	C:\	
+a b\c d	C:\	C:\	C:\	
+a b\c d	C:\a\b.py	C:\a\b.py	C:\a\b.py	b.py
+a b\c d	c:/a	c:/a	c:\a	a
+a b\c d	D:\x	D:\x	D:\x	x
+a b\c d	D:y	D:y	D:y	y
+a b\c d	\\server\share	\\server\share	\\server\share	
+a b\c d	\\server\share\	\\server\share\	\\server\share\	
+a b\c d	//server/share/a/..	//server/share/a/..	\\server\share\	..
+a b\c d	\\server	\\server	\\server	
+a b\c d	\\?\C:\a	\\?\C:\a	\\?\C:\a	a
+a b\c d	\\?\UNC\server\share\a	\\?\UNC\server\share\a	\\?\UNC\server\share\a	a
+a b\c d	é:\a	é:\a	é:\a	a
+a b\c d	naïve.py	a b\c d\naïve.py	a b\c d\naïve.py	naïve.py
+a b\c d	a:b	a:b	a:b	b
+a b\c d	 	a b\c d\ 	a b\c d\ 	 
+a b\c d	a b\c d	a b\c d\a b\c d	a b\c d\a b\c d	c d

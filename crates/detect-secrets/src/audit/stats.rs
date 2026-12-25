@@ -82,6 +82,6 @@ pub fn run(filename: &str, is_diff: bool, as_json: bool, settings: &mut Settings
         json.insert(name, counter.json());
         text += &format!("Plugin: {name}\nStatistics: {}\n\n", counter.text());
     }
-    println!("{}", if as_json { dumps(&Value::Object(json), 2, false) } else { text });
+    pycompat::outln!("{}", if as_json { dumps(&Value::Object(json), 2, false) } else { text });
     Ok(())
 }

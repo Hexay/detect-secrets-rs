@@ -21,7 +21,7 @@ pub fn main(args: Args, session: Session) -> Result<i32> {
     if let Some(known) = &known {
         let Some(changed) = files::changed_but_unstaged()? else { return Ok(1) };
         if changed.contains(&known.filename) {
-            println!("Your baseline file ({0}) is unstaged.\n`git add {0}` to fix this.", known.filename);
+            pycompat::outln!("Your baseline file ({0}) is unstaged.\n`git add {0}` to fix this.", known.filename);
             return Ok(1);
         }
     }
@@ -65,7 +65,7 @@ pub fn main(args: Args, session: Session) -> Result<i32> {
         baseline::format(&known.secrets, &settings, &plugins, false)
     };
     baseline::write(&updated, &known.filename)?;
-    println!(
+    pycompat::outln!(
         "The baseline file was updated.\nProbably to keep line numbers of secrets up-to-date.\nPlease `git add {}`, \
          thank you.\n\n",
         known.filename
@@ -75,24 +75,24 @@ pub fn main(args: Args, session: Session) -> Result<i32> {
 
 fn print_diagnostics(secrets: &Collection) {
     let title = colorize("ERROR: Potential secrets about to be committed to git repo!", RED);
-    println!("{}\n", fill(&title, WIDTH, "", ""));
+    pycompat::outln!("{}\n", fill(&title, WIDTH, "", ""));
     for (_, secret) in secrets.iter() {
-        println!(
+        pycompat::outln!(
             "Secret Type: {}\nLocation:    {}:{}\n",
             colorize(&secret.kind, BOLD),
             secret.filename,
             secret.line_number
         );
     }
-    println!("Possible mitigations:");
+    pycompat::outln!("Possible mitigations:");
     let team = std::env::var("DETECT_SECRETS_SECURITY_TEAM").unwrap_or_else(|_| "in #security".into());
     for suggestion in [
         format!("For information about putting your secrets in a safer place, please ask {team}"),
         format!("Mark false positives with an inline `{}` comment", colorize("pragma: allowlist secret", BOLD)),
     ] {
-        println!("{}", fill(&suggestion, WIDTH, "  - ", "    "));
+        pycompat::outln!("{}", fill(&suggestion, WIDTH, "  - ", "    "));
     }
     let advice = "If a secret has already been committed, visit \
                   https://help.github.com/articles/removing-sensitive-data-from-a-repository";
-    println!("\n{}", fill(advice, WIDTH, "", ""));
+    pycompat::outln!("\n{}", fill(advice, WIDTH, "", ""));
 }

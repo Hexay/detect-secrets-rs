@@ -1,16 +1,11 @@
 //! `posixpath` functions on `str` paths.
 
-pub fn basename(path: &str) -> &str {
-    path.rsplit_once('/').map_or(path, |(_, base)| base)
+pub fn is_absolute(path: &str) -> bool {
+    path.starts_with('/')
 }
 
-/// Extension part of `os.path.splitext`: leading dots of the file name never start an extension.
-pub fn extension(path: &str) -> &str {
-    let base = basename(path);
-    match base.rfind('.') {
-        Some(dot) if base[..dot].bytes().any(|b| b != b'.') => &base[dot..],
-        _ => "",
-    }
+pub fn basename(path: &str) -> &str {
+    path.rsplit_once('/').map_or(path, |(_, base)| base)
 }
 
 pub fn join(a: &str, b: &str) -> String {
@@ -24,9 +19,6 @@ pub fn join(a: &str, b: &str) -> String {
 }
 
 pub fn normpath(path: &str) -> String {
-    if path.is_empty() {
-        return ".".into();
-    }
     // POSIX keeps exactly two leading slashes; three or more collapse to one.
     let slashes = path.bytes().take_while(|&b| b == b'/').count();
     let root = match slashes {
@@ -53,32 +45,28 @@ pub fn normpath(path: &str) -> String {
     if joined.is_empty() { ".".into() } else { joined }
 }
 
-pub fn getcwd() -> String {
-    std::env::current_dir().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default()
-}
-
-pub fn abspath(path: &str) -> String {
-    if path.starts_with('/') { normpath(path) } else { normpath(&join(&getcwd(), path)) }
-}
-
-/// `os.path.relpath(path, start)`; an empty `start` means the current directory. `path` must not be empty.
-pub fn relpath(path: &str, start: &str) -> String {
-    let start = abspath(if start.is_empty() { "." } else { start });
-    let path = abspath(path);
+/// `relpath` of two absolute, normalised paths.
+pub fn relative(path: &str, start: &str) -> String {
     let parts = |p: &str| p.split('/').filter(|s| !s.is_empty()).map(str::to_owned).collect::<Vec<_>>();
-    let (start, path) = (parts(&start), parts(&path));
+    let (start, path) = (parts(start), parts(path));
     let common = start.iter().zip(&path).take_while(|(a, b)| a == b).count();
     let mut out = vec!["..".to_owned(); start.len() - common];
     out.extend_from_slice(&path[common..]);
     if out.is_empty() { ".".into() } else { out.join("/") }
 }
 
-/// `os.path.realpath(path)` (non-strict): missing components are kept as they are.
-pub fn realpath(path: &str) -> String {
-    if let Ok(p) = std::fs::canonicalize(if path.is_empty() { "." } else { path }) {
+pub fn to_local(path: &str) -> String {
+    path.replace('\\', "/")
+}
+
+pub fn is_same(a: &str, b: &str) -> bool {
+    a == b
+}
+
+pub fn realpath(absolute: &str) -> String {
+    if let Ok(p) = std::fs::canonicalize(absolute) {
         return p.to_string_lossy().into_owned();
     }
-    let absolute = if path.starts_with('/') { path.to_owned() } else { join(&getcwd(), path) };
     let mut resolved = String::from("/");
     let mut pending: Vec<String> = absolute.split('/').rev().map(str::to_owned).collect();
     let mut links = 0;
@@ -116,20 +104,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn extension_matches_splitext() {
-        for (path, want) in [
-            ("a/b.tar.gz", ".gz"),
-            (".env", ""),
-            ("a.d/x", ""),
-            ("..a.b", ".b"),
-            ("a.", "."),
-            ("...x", ""),
-        ] {
-            assert_eq!(extension(path), want, "{path}");
-        }
-    }
-
-    #[test]
     fn normpath_matches_python() {
         for (path, want) in [
             ("a//b/../c/.", "a/c"),
@@ -144,8 +118,8 @@ mod tests {
     }
 
     #[test]
-    fn relpath_walks_up() {
-        assert_eq!(relpath("/a/b/c", "/a/d"), "../b/c");
-        assert_eq!(relpath("/a", "/a"), ".");
+    fn relative_walks_up() {
+        assert_eq!(relative("/a/b/c", "/a/d"), "../b/c");
+        assert_eq!(relative("/a", "/a"), ".");
     }
 }

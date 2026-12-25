@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, HashMap};
 
 use pycompat::json::{Object, Value};
+use pycompat::path::to_local;
 
 use crate::crash::{Result, crash, key_error};
 use crate::secret::{Identity, Secret};
@@ -30,7 +31,7 @@ impl Collection {
         };
         let mut out = Collection::default();
         for (filename, items) in &results.0 {
-            let key = filename.replace('\\', "/");
+            let key = to_local(filename);
             let secrets = objects(items)?.into_iter().map(|item| Secret::from_json(filename, item));
             out.extend(&key, secrets.collect::<Result<Vec<_>>>()?);
         }
