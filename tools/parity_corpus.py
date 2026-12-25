@@ -1,0 +1,96 @@
+"""Compares whole-repository scans of the Rust port with detect-secrets 1.5.0.
+
+    parity_corpus.py oracle  [--jobs N] [--filter TEXT]    run Python once per repository and cache its output
+    parity_corpus.py compare [--jobs N] [--filter TEXT]    run the port and diff against the cache
+
+Always scans with --no-verify: the corpus may hold live secrets, and verification would send them out.
+"""
+import argparse
+import difflib
+import hashlib
+import json
+import os
+import re
+import resource
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CORPUS = Path('/srv/agents/work/r3/clones')
+CACHE = ROOT / 'work' / 'oracle'
+PYTHON = ROOT / 'oracle/venv-plain/bin/detect-secrets'
+ARGUMENTS = ['scan', '--no-verify']
+GENERATED_AT = re.compile(rb'"generated_at": "[^"]*"')
+
+
+def repositories(text):
+    return sorted(p for p in CORPUS.iterdir() if (p / '.git').exists() and text in p.name)
+
+
+def revision(repo):
+    """Commit plus uncommitted changes, so a modified clone does not reuse a stale result."""
+    git = ['git', '-C', str(repo)]
+    head = subprocess.run([*git, 'rev-parse', 'HEAD'], capture_output=True).stdout
+    status = subprocess.run([*git, 'status', '--porcelain', '-uno'], capture_output=True).stdout
+    return hashlib.sha1(head + status).hexdigest()[:16]
+
+
+def run(command, repo):
+    start = time.monotonic()
+    result = subprocess.run(command, cwd=repo, capture_output=True, env={**os.environ, 'PYTHONHASHSEED': '0'})
+    return result.returncode, GENERATED_AT.sub(b'"generated_at": "X"', result.stdout), time.monotonic() - start
+
+
+def record(repo):
+    target = CACHE / f'{repo.name}.{revision(repo)}.json'
+    if target.exists():
+        return repo.name, None
+    code, stdout, seconds = run([PYTHON, '-c', '1', *ARGUMENTS], repo)
+    target.write_text(json.dumps({'code': code, 'stdout': stdout.decode(), 'seconds': seconds}))
+    return repo.name, seconds
+
+
+def compare(repo, binary):
+    source = CACHE / f'{repo.name}.{revision(repo)}.json'
+    if not source.exists():
+        return repo.name, 'missing', 0, 0
+    expected = json.loads(source.read_text())
+    code, stdout, seconds = run([binary, '-c', '2', *ARGUMENTS], repo)
+    stdout = stdout.decode()
+    if (code, stdout) == (expected['code'], expected['stdout']):
+        return repo.name, 'same', expected['seconds'], stdout.count('"hashed_secret"')
+    diff = difflib.unified_diff(expected['stdout'].splitlines(), stdout.splitlines(), 'python', 'rust', lineterm='', n=3)
+    (CACHE / f'{repo.name}.diff').write_text(f'exit {expected["code"]} vs {code}\n' + '\n'.join(diff))
+    return repo.name, 'DIFFERENT', expected['seconds'], 0
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('mode', choices=['oracle', 'compare'])
+    parser.add_argument('--jobs', type=int, default=4)
+    parser.add_argument('--filter', default='')
+    parser.add_argument('--binary', default=str(ROOT / 'target/release/detect-secrets'))
+    args = parser.parse_args()
+    CACHE.mkdir(parents=True, exist_ok=True)
+    repos = repositories(args.filter)
+    with ThreadPoolExecutor(args.jobs) as pool:
+        if args.mode == 'oracle':
+            for done, (name, seconds) in enumerate(pool.map(record, repos), 1):
+                if seconds is not None:
+                    print(f'{done}/{len(repos)} {name} {seconds:.1f}s', flush=True)
+            return 0
+        results = list(pool.map(lambda repo: compare(repo, args.binary), repos))
+    for name, status, _, _ in results:
+        if status != 'same':
+            print(status, name)
+    same = [r for r in results if r[1] == 'same']
+    usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+    print(f'{len(same)}/{len(results)} identical, {sum(r[3] for r in same)} secrets, '
+          f'port CPU {usage.ru_utime + usage.ru_stime:.1f}s, python wall {sum(r[2] for r in results):.0f}s')
+    return len(same) != len(results)
+
+
+sys.exit(main())

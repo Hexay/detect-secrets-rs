@@ -105,6 +105,14 @@ pub fn build(config: &Object) -> Result<Vec<Plugin>> {
     config.0.iter().map(|(name, options)| build_one(name, options)).collect()
 }
 
+/// `initialize.from_secret_type`: works for plugins missing from `config` too, with default options.
+pub fn from_secret_type(secret_type: &str, config: &Object) -> Result<Plugin> {
+    let Some(spec) = BUILTIN.iter().find(|spec| spec.secret_type == secret_type) else {
+        return crash("TypeError");
+    };
+    build_one(spec.name, config.get(spec.name).unwrap_or(&Value::Null))
+}
+
 fn build_one(name: &str, options: &Value) -> Result<Plugin> {
     if options.as_object().is_some_and(|o| o.contains("path")) {
         return Err(Stop::NeedsPython(format!("custom plugin `{name}`")));

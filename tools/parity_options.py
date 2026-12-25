@@ -1,0 +1,126 @@
+"""Compares command-line behaviour of the Rust port with detect-secrets 1.5.0 on a small fixture repository.
+
+    parity_options.py [oracle|compare] [--filter TEXT] [--jobs N] [-v]
+
+Every case (see parity_cases.py) gets a fresh fixture. Compared: exit codes, stdout, stderr unless Python printed a
+traceback, and all files left behind. Python's results are cached.
+"""
+import argparse
+import difflib
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import parity_cases
+import parity_fixture
+
+ROOT = Path(__file__).resolve().parent.parent
+WORK = ROOT / 'work' / 'options'
+PYTHON = ROOT / 'oracle/venv-plain/bin'
+# A dead proxy: verification must never send fixture secrets anywhere.
+OFFLINE = 'http://127.0.0.1:9'
+GENERATED_AT = re.compile(r'"generated_at": "[^"]*"')
+
+
+def mask(data):
+    return GENERATED_AT.sub('"generated_at": "X"', data.decode('utf-8', 'surrogateescape'))
+
+
+def run_step(step, repo, binaries):
+    program, args, options = step
+    args = [a.replace('{repo}', str(repo)) for a in args]
+    if program == 'edit':
+        path = repo / args[0]
+        text = path.read_text()
+        assert args[1] in text, step
+        path.write_text(text.replace(args[1], args[2]))
+        return []
+    executable = {'git': 'git', 'scan': binaries / 'detect-secrets', 'hook': binaries / 'detect-secrets-hook'}[program]
+    environment = {'PATH': os.environ['PATH'], 'HOME': str(WORK), 'PYTHONHASHSEED': '0', 'COLUMNS': '100',
+                   'TERM': 'dumb', 'LANG': 'C.UTF-8', 'HTTPS_PROXY': OFFLINE, 'HTTP_PROXY': OFFLINE,
+                   **options.get('env', {})}
+    result = subprocess.run([executable, *args], cwd=repo / options.get('cwd', '.'), env=environment,
+                            input=options.get('stdin', '').encode(), capture_output=True, timeout=300)
+    if 'to' in options:
+        (repo / options['to']).write_bytes(result.stdout)
+    stderr = mask(result.stderr)
+    return [program, result.returncode, mask(result.stdout), 'Traceback' if 'Traceback' in stderr else stderr]
+
+
+def run_case(name, binaries):
+    base = WORK / name
+    shutil.rmtree(base, ignore_errors=True)
+    repo = base / 'repo'
+    shutil.copytree(WORK / 'fixture', repo, symlinks=True)
+    steps = [run_step(step, repo, binaries) for step in parity_cases.cases()[name]]
+    files = {}
+    for path in sorted(repo.rglob('*')):
+        relative = path.relative_to(repo)
+        if path.is_file() and relative.parts[0] != '.git':
+            content = mask(path.read_bytes())
+            keep = path.suffix in ('.json', '.baseline')
+            files[str(relative)] = content if keep else hashlib.sha1(content.encode('utf-8', 'replace')).hexdigest()
+    shutil.rmtree(base)
+    return {'steps': steps, 'files': files}
+
+
+def difference(expected, actual):
+    out = []
+    for number, (old, new) in enumerate(zip(expected['steps'], actual['steps'])):
+        for label, a, b in zip(('program', 'exit', 'stdout', 'stderr'), old, new):
+            if a != b and not (label == 'stderr' and a == 'Traceback'):
+                out += [f'step {number} {label}:', *diff(str(a), str(b))]
+    for path in sorted(expected['files'].keys() | actual['files'].keys()):
+        a, b = expected['files'].get(path, ''), actual['files'].get(path, '')
+        if a != b:
+            out += [f'file {path}:', *diff(a, b)]
+    return out
+
+
+def diff(a, b):
+    return list(difflib.unified_diff(a.split('\n'), b.split('\n'), 'python', 'rust', lineterm='', n=1))[:40]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('mode', choices=['oracle', 'compare'])
+    parser.add_argument('--filter', default='')
+    parser.add_argument('--jobs', type=int, default=4)
+    parser.add_argument('--binaries', type=Path, default=ROOT / 'target/release')
+    parser.add_argument('-v', action='store_true')
+    args = parser.parse_args()
+
+    version = parity_fixture.build(WORK / 'fixture')
+    cache = WORK / 'cache'
+    cache.mkdir(parents=True, exist_ok=True)
+
+    def expected(name):
+        key = hashlib.sha1(json.dumps([version, parity_cases.cases()[name]]).encode()).hexdigest()[:16]
+        path = cache / f'{name}.{key}.json'
+        if not path.exists():
+            path.write_text(json.dumps(run_case(name, PYTHON)))
+        return json.loads(path.read_text())
+
+    def check(name):
+        reference = expected(name)
+        return name, difference(reference, run_case(name, args.binaries)) if args.mode == 'compare' else []
+
+    names = [name for name in parity_cases.cases() if args.filter in name]
+    with ThreadPoolExecutor(args.jobs) as pool:
+        results = list(pool.map(check, names))
+    bad = [(name, lines) for name, lines in results if lines]
+    for name, lines in bad:
+        print(f'DIFFERENT {name}')
+        if args.v:
+            print('\n'.join(line[:300] for line in lines[:60]))
+    print(f'{len(results) - len(bad)}/{len(results)} cases {"recorded" if args.mode == "oracle" else "identical"}')
+    return bool(bad)
+
+
+sys.exit(main())

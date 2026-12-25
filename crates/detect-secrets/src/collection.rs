@@ -58,6 +58,17 @@ impl Collection {
         })
     }
 
+    /// Every secret in iteration order, for editing.
+    pub fn sorted_mut(&mut self) -> Vec<&mut Secret> {
+        let mut out = Vec::new();
+        for secrets in self.files.values_mut() {
+            let mut sorted: Vec<&mut Secret> = secrets.iter_mut().collect();
+            sorted.sort_by(|a, b| sort_key(a).cmp(&sort_key(b)));
+            out.append(&mut sorted);
+        }
+        out
+    }
+
     pub fn is_empty(&self) -> bool {
         self.files.values().all(Vec::is_empty)
     }

@@ -40,7 +40,7 @@ pub fn format(secrets: &Collection, settings: &Settings, plugins: &[Plugin], sli
     out.insert("filters_used", filters_used);
     out.insert("results", secrets.json(!slim));
     if !slim {
-        out.insert("generated_at", timestamp());
+        out.insert("generated_at", utc_now("-", ":"));
     }
     Value::Object(out)
 }
@@ -51,16 +51,17 @@ pub fn write(baseline: &Value, filename: &str) -> Result<()> {
         .map_err(|e| Stop::Crash(format!("OSError: {e}: '{filename}'")))
 }
 
-/// Current UTC time as `%Y-%m-%dT%H:%M:%SZ`.
-fn timestamp() -> String {
+/// Current UTC time as `%Y-%m-%dT%H:%M:%SZ`, with the given separators.
+pub fn utc_now(date_separator: &str, time_separator: &str) -> String {
     let seconds = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
     let (year, month, day) = civil_date(seconds / 86_400);
     let (hour, minute, second) = (seconds / 3600 % 24, seconds / 60 % 60, seconds % 60);
-    format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z")
+    let (d, t) = (date_separator, time_separator);
+    format!("{year:04}{d}{month:02}{d}{day:02}T{hour:02}{t}{minute:02}{t}{second:02}Z")
 }
 
 /// Days since 1970-01-01 to a Gregorian date, counting years from March so the leap day comes last.
-pub fn civil_date(days: u64) -> (u64, u64, u64) {
+fn civil_date(days: u64) -> (u64, u64, u64) {
     let days = days + 719_468;
     let (era, day_of_era) = (days / 146_097, days % 146_097);
     let year_of_era = (day_of_era - day_of_era / 1460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;

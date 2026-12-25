@@ -62,6 +62,9 @@ impl Settings {
             for plugin in objects(config)? {
                 let mut plugin = plugin.clone();
                 let name = plugin.remove("name").ok_or_else(|| key_error("name"))?;
+                if plugin.contains("path") {
+                    return Err(Stop::NeedsPython(format!("custom plugin `{}`", string(&name)?)));
+                }
                 self.plugins.insert(string(&name)?, plugin);
             }
         }
