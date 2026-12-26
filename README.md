@@ -17,7 +17,7 @@ commands, options and output, and reads and writes the same `.secrets.baseline` 
   timestamp.
 
 <sub>Median of 3 runs with 4 worker processes or threads, `scan --no-verify`, Ryzen 7 9700X, CPython 3.14. The machine was
-busy with other work, so treat the ratios as approximate. [Data](docs/benchmark.json)</sub>
+busy with other work, so treat the ratios as approximate. [Data](https://github.com/Hexay/detect-secrets-rs/blob/main/docs/benchmark.json)</sub>
 
 ## Install
 
@@ -81,7 +81,7 @@ detect-secrets relies on.
 | `pyini`, `pyyaml` | `configparser` and PyYAML |
 | `pycompat` | `str`, `json`, `os.path` and float formatting |
 
-Most of the speed comes from [one pass over each line](crates/detect-secrets/src/plugins/prefilter.rs) that rules out
+Most of the speed comes from [one pass over each line](https://github.com/Hexay/detect-secrets-rs/blob/main/crates/detect-secrets/src/plugins/prefilter.rs) that rules out
 the detectors that cannot match it.
 
 ## Development
@@ -102,5 +102,5 @@ to scan in `work/corpus` or `DETECT_SECRETS_CORPUS`. `tools/small_corpus.py` clo
 
 ## License
 
-[Apache 2.0](LICENSE), like the original. [NOTICE](NOTICE) lists the other projects this derives from. This is an
+[Apache 2.0](https://github.com/Hexay/detect-secrets-rs/blob/main/LICENSE), like the original. [NOTICE](https://github.com/Hexay/detect-secrets-rs/blob/main/NOTICE) lists the other projects this derives from. This is an
 unofficial port and is not affiliated with Yelp.
