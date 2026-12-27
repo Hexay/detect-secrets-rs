@@ -1,6 +1,6 @@
 //! `detect_secrets.main`: the `detect-secrets` program.
 
-use pycompat::json::dumps;
+use pycompat::output::native_newlines;
 use pycompat::path::join;
 use pycompat::text::splitlines;
 
@@ -52,7 +52,7 @@ fn scan(args: &Args, mut session: Session) -> Result<()> {
     match &session.baseline {
         Some(old) => {
             secrets.merge(&old.secrets);
-            baseline::write(&baseline::format(&secrets, &session.settings, &plugins, false), &old.filename)
+            baseline::save(&secrets, &session.settings, &plugins, &old.filename)
         }
         None => {
             print_baseline(&secrets, &session.settings, &plugins, args.slim);
@@ -62,7 +62,11 @@ fn scan(args: &Args, mut session: Session) -> Result<()> {
 }
 
 pub fn print_baseline(secrets: &Collection, settings: &Settings, plugins: &[Plugin], slim: bool) {
-    pycompat::outln!("{}", dumps(&baseline::format(secrets, settings, plugins, slim), 2, false));
+    let print = |piece: &str| {
+        print!("{}", native_newlines(piece));
+        Ok(())
+    };
+    baseline::format(secrets, settings, plugins, slim, print).expect("printing reports its own errors");
 }
 
 /// `scan --only-allowlisted`. Upstream opens files relative to the current directory even with `-C`.

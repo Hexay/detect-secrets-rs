@@ -44,20 +44,79 @@ pub fn realpath(path: &str) -> String {
     native::realpath(&absolute(path))
 }
 
+/// `realpath` for many absolute paths, quicker if neighbours come from the same directory.
+#[derive(Default)]
+pub struct Resolver {
+    dir: String,
+    real_dir: String,
+}
+
+impl Resolver {
+    pub fn realpath(&mut self, path: &str) -> String {
+        let is_link = || std::fs::symlink_metadata(path).is_ok_and(|m| m.is_symlink());
+        // Windows also changes the case of names and expands short ones.
+        let parts = path.rsplit_once('/').filter(|_| cfg!(unix) && native::is_absolute(path));
+        match parts {
+            Some((dir, name)) if !dir.is_empty() && !matches!(name, "" | "." | "..") && !is_link() => {
+                if self.dir != dir {
+                    self.real_dir = realpath(dir);
+                    self.dir = dir.to_owned();
+                }
+                join(&self.real_dir, name)
+            }
+            _ => realpath(path),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    #[cfg(unix)]
+    #[test]
+    fn resolver_agrees_with_realpath() {
+        use std::os::unix::fs::symlink;
+        let root = std::env::temp_dir().join(format!("pycompat-resolver-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("dir/sub")).unwrap();
+        std::fs::write(root.join("dir/file"), "").unwrap();
+        symlink("dir", root.join("dirlink")).unwrap();
+        symlink("dir/file", root.join("filelink")).unwrap();
+        symlink("loop", root.join("loop")).unwrap();
+        symlink("gone", root.join("dangling")).unwrap();
+        let mut resolver = Resolver::default();
+        for path in [
+            "dir/file",
+            "dir/sub",
+            "dir/sub/none",
+            "dirlink/file",
+            "dirlink/sub/none",
+            "dirlink",
+            "filelink",
+            "loop",
+            "loop/x",
+            "dangling",
+            "dangling/x",
+            "none/none",
+            "dir/file/x",
+            "dir/..",
+            "dir/../dirlink/file",
+            "dir/.",
+            "dir/",
+        ] {
+            let path = join(root.to_str().unwrap(), path);
+            assert_eq!(resolver.realpath(&path), realpath(&path), "{path}");
+        }
+        assert_eq!(resolver.realpath("/"), "/");
+        assert_eq!(resolver.realpath("/none"), "/none");
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
     #[test]
     fn extension_matches_splitext() {
-        for (path, want) in [
-            ("a/b.tar.gz", ".gz"),
-            (".env", ""),
-            ("a.d/x", ""),
-            ("..a.b", ".b"),
-            ("a.", "."),
-            ("...x", ""),
-        ] {
+        for (path, want) in
+            [("a/b.tar.gz", ".gz"), (".env", ""), ("a.d/x", ""), ("..a.b", ".b"), ("a.", "."), ("...x", "")]
+        {
             assert_eq!(extension(path), want, "{path}");
         }
     }

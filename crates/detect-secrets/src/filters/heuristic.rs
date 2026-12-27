@@ -2,6 +2,7 @@
 
 use std::sync::LazyLock;
 
+use memchr::memmem;
 use pycompat::path::{basename, extension};
 use pyre::IGNORECASE;
 
@@ -58,6 +59,27 @@ pub fn id_regex() -> LazyRegex {
     LazyRegex::new(r"(^(id|myid|userid)|_id)s?[^a-z0-9]", IGNORECASE)
 }
 
+/// Where `id_regex` first matches in a line, for asking about many secrets of that line.
+pub struct IdMatch(Option<(usize, usize)>);
+
+impl IdMatch {
+    pub fn find(regex: &LazyRegex, line: &str) -> Self {
+        IdMatch(regex.search(line).and_then(|m| m.span(0)))
+    }
+
+    /// `is_likely_id_string`: whether the regex matches in the text before the first occurrence of `secret`, which has
+    /// to be in `line`. Nothing in the regex looks past its match, so a match in a prefix is one in the whole line.
+    pub fn is_before(&self, regex: &LazyRegex, line: &str, secret: &str) -> bool {
+        let Some((start, end)) = self.0 else { return false };
+        // Holds every occurrence that begins before `end`.
+        let prefix = &line.as_bytes()[..line.len().min(end + secret.len().saturating_sub(1))];
+        match memmem::find(prefix, secret.as_bytes()) {
+            None => true,
+            Some(at) => at > start && regex.is_match_to(line, at),
+        }
+    }
+}
+
 pub fn is_non_text_file(filename: &str) -> bool {
     let ext = extension(filename);
     ext == ".zip" || IGNORED_EXTENSIONS.contains(&ext)
@@ -84,4 +106,28 @@ pub fn is_indirect_reference(line: &str) -> bool {
         && line.contains([']', ')'])
         && line.chars().count() <= 1000
         && REGEX.is_match(line)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Every line of up to six pieces, with every substring of it as the secret.
+    #[test]
+    fn id_match_agrees_with_searching_each_prefix() {
+        const PIECES: [&str; 6] = ["id", "s", "_id", "=", "my", "\u{17f}"];
+        let regex = id_regex();
+        for seed in 0..6usize.pow(6) {
+            let line: String = (0..6).map(|i| PIECES[seed / 6usize.pow(i) % 6]).collect();
+            let id = IdMatch::find(&regex, &line);
+            let bounds: Vec<usize> = (0..=line.len()).filter(|&i| line.is_char_boundary(i)).collect();
+            for (i, &from) in bounds.iter().enumerate() {
+                for &to in &bounds[i..bounds.len().min(i + 4)] {
+                    let secret = &line[from..to];
+                    let expected = regex.is_match_to(&line, line.find(secret).unwrap());
+                    assert_eq!(id.is_before(&regex, &line, secret), expected, "{line:?} {secret:?}");
+                }
+            }
+        }
+    }
 }

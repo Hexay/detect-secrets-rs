@@ -1,5 +1,6 @@
 //! `audit.report`: every occurrence of each secret in a baseline.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use pycompat::json::{Object, Value, dumps};
@@ -58,7 +59,7 @@ struct Occurrences {
     filename: String,
     value: String,
     lines: BTreeMap<usize, String>,
-    types: Vec<String>,
+    types: Vec<Cow<'static, str>>,
     category: Category,
 }
 
@@ -74,7 +75,7 @@ impl Occurrences {
         out.insert("filename", self.filename);
         out.insert("lines", lines);
         out.insert("secrets", self.value);
-        out.insert("types", self.types.into_iter().map(Value::Str).collect::<Vec<_>>());
+        out.insert("types", self.types.into_iter().map(|kind| Value::Str(kind.into_owned())).collect::<Vec<_>>());
         Value::Object(out)
     }
 }

@@ -122,7 +122,8 @@ pub fn dumps(value: &Value, indent: usize, sort_keys: bool) -> String {
     out
 }
 
-fn write_value(out: &mut String, value: &Value, indent: usize, sort: bool, depth: usize) {
+/// Appends `value` as `dumps` writes it `depth` levels down.
+pub fn write_value(out: &mut String, value: &Value, indent: usize, sort: bool, depth: usize) {
     match value {
         Value::Null => out.push_str("null"),
         Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
@@ -163,19 +164,20 @@ fn write_value(out: &mut String, value: &Value, indent: usize, sort: bool, depth
     }
 }
 
-fn separator(out: &mut String, index: usize, indent: usize, depth: usize) {
+/// Appends what comes before item number `index` of a container.
+pub fn separator(out: &mut String, index: usize, indent: usize, depth: usize) {
     if index > 0 {
         out.push(',');
     }
     newline(out, indent, depth);
 }
 
-fn newline(out: &mut String, indent: usize, depth: usize) {
+pub fn newline(out: &mut String, indent: usize, depth: usize) {
     out.push('\n');
     out.extend(std::iter::repeat_n(' ', indent * depth));
 }
 
-fn write_string(out: &mut String, s: &str) {
+pub fn write_string(out: &mut String, s: &str) {
     use std::fmt::Write;
     out.push('"');
     for c in s.chars() {

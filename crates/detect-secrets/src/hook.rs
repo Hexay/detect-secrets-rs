@@ -56,15 +56,14 @@ pub fn main(args: Args, session: Session) -> Result<i32> {
     if !is_outdated && known.secrets.exactly_equals(&original) {
         return Ok(0);
     }
-    let updated = if is_outdated {
+    if is_outdated {
         let Some(mut old) = baseline::read(&known.filename)? else { return crash("JSONDecodeError") };
         old.insert("results", known.secrets.json(true));
-        Value::Object(upgrade(&old)?)
+        baseline::write(&Value::Object(upgrade(&old)?), &known.filename)?;
     } else {
         let plugins = crate::plugins::build(&settings.plugins)?;
-        baseline::format(&known.secrets, &settings, &plugins, false)
-    };
-    baseline::write(&updated, &known.filename)?;
+        baseline::save(&known.secrets, &settings, &plugins, &known.filename)?;
+    }
     pycompat::outln!(
         "The baseline file was updated.\nProbably to keep line numbers of secrets up-to-date.\nPlease `git add {}`, \
          thank you.\n\n",

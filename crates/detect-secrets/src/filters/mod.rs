@@ -5,6 +5,8 @@ pub mod gibberish;
 mod heuristic;
 pub mod wordlist;
 
+use std::cell::OnceCell;
+
 use pycompat::json::{Object, Value};
 use pycompat::path::basename;
 use pyre::Regex;
@@ -16,6 +18,7 @@ use crate::plugins::Plugin;
 use crate::settings::{ALLOWLIST_FILTER, BASELINE_FILTER, GIBBERISH_FILTER, VERIFY_FILTER, WORDLIST_FILTER, string};
 use allowlist::Allowlist;
 use gibberish::Gibberish;
+pub use heuristic::IdMatch;
 use wordlist::WordList;
 
 enum FileFilter {
@@ -147,12 +150,13 @@ impl Filters {
         self.line.iter().find(|(_, f)| hit(f)).map(|(name, _)| name.as_str())
     }
 
-    pub fn rejects_secret(&self, secret: &str, line: &str, plugin: &Plugin) -> Option<&str> {
+    /// `id` belongs to `line` and is filled in when first needed.
+    pub fn rejects_secret(&self, secret: &str, line: &str, id: &OnceCell<IdMatch>, plugin: &Plugin) -> Option<&str> {
         let hit = |filter: &SecretFilter| match filter {
             SecretFilter::Sequential => heuristic::is_sequential_string(secret),
             SecretFilter::Uuid => heuristic::is_potential_uuid(secret),
             SecretFilter::LikelyId(regex) => {
-                !plugin.is_regex_based() && line.find(secret).is_some_and(|end| regex.is_match_to(line, end))
+                !plugin.is_regex_based() && id.get_or_init(|| IdMatch::find(regex, line)).is_before(regex, line, secret)
             }
             SecretFilter::Templated => heuristic::is_templated_secret(secret),
             SecretFilter::DollarSign => secret.starts_with('$'),

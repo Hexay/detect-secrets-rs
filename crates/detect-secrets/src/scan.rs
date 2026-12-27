@@ -1,10 +1,13 @@
 //! `core.scan`: running plugins and filters over the lines of one file.
 
+use std::cell::OnceCell;
+use std::sync::Arc;
+
 use pycompat::text::{readlines, rstrip};
 
 use crate::crash::{Result, Stop};
 use crate::filetype::{self, FileType};
-use crate::filters::Filters;
+use crate::filters::{Filters, IdMatch};
 use crate::log;
 use crate::plugins::prefilter::{Prefilter, bits};
 use crate::plugins::{self, Plugin};
@@ -22,11 +25,12 @@ pub struct Engine {
 
 /// A line under analysis, already stripped on the right.
 struct Line<'a, S> {
-    filename: &'a str,
+    filename: &'a Arc<str>,
     filetype: FileType,
     text: &'a str,
     number: usize,
     context: Snippet<'a, S>,
+    id: OnceCell<IdMatch>,
 }
 
 impl Engine {
@@ -69,6 +73,7 @@ impl Engine {
 
     fn scan_lines<S: AsRef<str>>(&self, filename: &str, lines: &[S], found: &mut Vec<Secret>) {
         let filetype = filetype::of(filename);
+        let filename: &Arc<str> = &filename.into();
         for (i, line) in lines.iter().enumerate() {
             let number = i + 1;
             log::debug("scan", || format!("Processing {filename}:{number}"));
@@ -78,6 +83,7 @@ impl Engine {
                 text: rstrip(line.as_ref()),
                 number,
                 context: Snippet::around(lines, number),
+                id: OnceCell::new(),
             };
             self.scan_line(&line, found);
         }
@@ -126,7 +132,7 @@ impl Engine {
     ) -> Vec<Secret> {
         let mut out = Vec::new();
         for value in values {
-            if let Some(filter) = self.filters.rejects_secret(value, line.text, plugin) {
+            if let Some(filter) = self.filters.rejects_secret(value, line.text, &line.id, plugin) {
                 log::info("scan", || format!("Skipping \"{value}\" due to `{filter}`."));
                 continue;
             }
@@ -136,7 +142,7 @@ impl Engine {
                 continue;
             }
             let is_verified = verdict == Verdict::VerifiedTrue;
-            out.push(Secret::new(plugin.secret_type(), line.filename, value, line.number, is_verified));
+            out.push(Secret::new(plugin.secret_type(), line.filename.clone(), value, line.number, is_verified));
         }
         out
     }
@@ -170,7 +176,7 @@ impl Engine {
             if !allowlist.allows(filename, text, context.previous_line()) {
                 continue;
             }
-            let line = Line { filename, filetype, text, number: i + 1, context };
+            let line = Line { filename: &filename.into(), filetype, text, number: i + 1, context, id: OnceCell::new() };
             if self.skips_line(&line) {
                 continue;
             }
@@ -189,9 +195,9 @@ impl Engine {
     /// `scan_line`: ad-hoc strings, searched eagerly. Yields the plugin with each surviving value.
     pub fn scan_string<'e>(&'e self, text: &'e str) -> Vec<(&'e Plugin, &'e str, bool)> {
         let lines = [text];
-        let filename = "adhoc-string-scan";
+        let filename = &"adhoc-string-scan".into();
         let context = Snippet::around(&lines, 1);
-        let line = Line { filename, filetype: FileType::Other, text, number: 0, context };
+        let line = Line { filename, filetype: FileType::Other, text, number: 0, context, id: OnceCell::new() };
         if self.is_allowlisted(&line) {
             return Vec::new();
         }

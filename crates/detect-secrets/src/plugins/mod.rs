@@ -3,8 +3,10 @@
 pub mod entropy;
 mod jwt;
 mod keyword;
+mod needles;
 mod patterns;
 pub mod prefilter;
+mod requirements;
 
 use pycompat::json::{Object, Value};
 use pyre::Regex;

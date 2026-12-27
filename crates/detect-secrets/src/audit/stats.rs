@@ -2,6 +2,7 @@
 
 use pycompat::float;
 use pycompat::json::{Object, Value, dumps};
+use std::borrow::Cow;
 
 use crate::crash::{Result, crash, key_error};
 use crate::plugins::BUILTIN;
@@ -59,7 +60,7 @@ impl Counter {
 
 pub fn run(filename: &str, is_diff: bool, as_json: bool, settings: &mut Settings) -> Result<()> {
     let Some(secrets) = super::load(filename, settings)? else { return Ok(()) };
-    let mut counters: Vec<(String, Counter)> = Vec::new();
+    let mut counters: Vec<(Cow<'static, str>, Counter)> = Vec::new();
     for (_, secret) in secrets.iter() {
         let index = counters.iter().position(|(kind, _)| *kind == secret.kind).unwrap_or_else(|| {
             counters.push((secret.kind.clone(), Counter::default()));

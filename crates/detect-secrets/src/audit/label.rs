@@ -17,7 +17,7 @@ pub fn run(filename: &str, settings: &mut Settings) -> Result<()> {
     if classify(unlabelled, settings, &mut screen)? {
         screen.print("Saving progress...");
         let plugins = plugins::build(&settings.plugins)?;
-        baseline::write(&baseline::format(&secrets, settings, &plugins, false), filename)?;
+        baseline::save(&secrets, settings, &plugins, filename)?;
     }
     Ok(())
 }

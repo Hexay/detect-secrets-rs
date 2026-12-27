@@ -1,5 +1,8 @@
 //! `core.potential_secret.PotentialSecret`.
 
+use std::borrow::Cow;
+use std::sync::Arc;
+
 use pycompat::json::{Object, Value};
 use pycompat::path::to_local;
 use sha1::{Digest, Sha1};
@@ -8,10 +11,9 @@ use crate::crash::{Result, crash, key_error};
 
 #[derive(Debug, Clone)]
 pub struct Secret {
-    pub kind: String,
-    pub filename: String,
+    pub kind: Cow<'static, str>,
+    pub filename: Arc<str>,
     pub hash: String,
-    pub value: Option<String>,
     pub line_number: i64,
     /// Baselines may hold any JSON here, and it is written back unchanged.
     pub is_secret: Value,
@@ -22,12 +24,11 @@ pub struct Secret {
 pub type Identity<'a> = (&'a str, &'a str, &'a str);
 
 impl Secret {
-    pub fn new(kind: &str, filename: &str, value: &str, line_number: usize, is_verified: bool) -> Self {
+    pub fn new(kind: &'static str, filename: Arc<str>, value: &str, line_number: usize, is_verified: bool) -> Self {
         Secret {
-            kind: kind.to_owned(),
-            filename: filename.to_owned(),
+            kind: kind.into(),
+            filename,
             hash: hash_secret(value),
-            value: Some(value.to_owned()),
             line_number: line_number as i64,
             is_secret: Value::Null,
             is_verified: Value::Bool(is_verified),
@@ -43,10 +44,9 @@ impl Secret {
         let required = |key: &str| item.get(key).map(to_str).ok_or_else(|| key_error(key));
         let filename = item.get("filename").map_or_else(|| filename.to_owned(), to_str);
         Ok(Secret {
-            kind: required("type")?,
-            filename: to_local(&filename),
+            kind: required("type")?.into(),
+            filename: to_local(&filename).into(),
             hash: required("hashed_secret")?,
-            value: None,
             line_number: match item.get("line_number") {
                 None => 0,
                 Some(Value::Int(n)) => *n,
@@ -59,8 +59,8 @@ impl Secret {
 
     pub fn json(&self, with_line_number: bool) -> Object {
         let mut out = Object::new();
-        out.insert("type", self.kind.as_str());
-        out.insert("filename", self.filename.as_str());
+        out.insert("type", &*self.kind);
+        out.insert("filename", &*self.filename);
         out.insert("hashed_secret", self.hash.as_str());
         out.insert("is_verified", self.is_verified.clone());
         if with_line_number && self.line_number != 0 {

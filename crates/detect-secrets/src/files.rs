@@ -4,7 +4,7 @@ use std::collections::HashSet;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use pycompat::path::{getcwd, is_same, join, realpath};
+use pycompat::path::{Resolver, getcwd, is_same, join, realpath};
 use pycompat::text::{splitlines, strip};
 
 use crate::crash::{Result, Stop};
@@ -38,9 +38,12 @@ pub fn to_scan(paths: &[String], all_files: bool, root: &str) -> Result<Vec<Stri
     }
 
     let mut out = Vec::new();
+    let mut resolver = Resolver::default();
     for path in paths {
         let mut consider = |file: &str| {
-            let Some(relative) = relative_path(&root, file, &cwd).filter(|r| !r.is_empty()) else { return };
+            let Some(relative) = relative_path(&root, file, &cwd, &mut resolver).filter(|r| !r.is_empty()) else {
+                return;
+            };
             let wanted = match &valid {
                 Valid::Everything => true,
                 Valid::Tracked(tracked) => tracked.contains(&relative),
@@ -77,8 +80,8 @@ fn walk(dir: &str, visit: &mut impl FnMut(&str)) {
 }
 
 /// `get_relative_path`: upstream slices off the root's length without checking that it is a prefix.
-fn relative_path(root: &str, path: &str, cwd: &str) -> Option<String> {
-    let real = realpath(path);
+fn relative_path(root: &str, path: &str, cwd: &str, resolver: &mut Resolver) -> Option<String> {
+    let real = resolver.realpath(path);
     let skip = root.chars().count() + 1;
     let relative = match real.char_indices().nth(skip) {
         Some((i, _)) => &real[i..],
@@ -123,7 +126,9 @@ fn tracked_files(root: &str, cwd: &str) -> Result<HashSet<String>> {
         return Ok(HashSet::new());
     }
     let listing = utf8(output.stdout)?;
-    let paths = splitlines(&listing).into_iter().filter_map(|f| relative_path(root, &join(root, f), cwd));
+    let mut resolver = Resolver::default();
+    let paths =
+        splitlines(&listing).into_iter().filter_map(|f| relative_path(root, &join(root, f), cwd, &mut resolver));
     Ok(paths.filter(|p| !p.is_empty()).collect())
 }
 

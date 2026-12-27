@@ -40,16 +40,17 @@ impl Entropy {
 
     /// With `eager`, a line without any quoted candidate yields its unquoted runs regardless of entropy.
     pub fn analyze<'l>(&self, line: &'l str, eager: bool, out: &mut Vec<&'l str>) {
-        self.quoted(line, out);
+        self.quoted(line, if eager { 1 } else { self.min_len }, out);
         if out.is_empty() && eager {
             self.unquoted(line, out);
         } else {
-            out.retain(|s| s.len() >= self.min_len && self.shannon(s) > self.limit);
+            out.retain(|s| self.shannon(s) > self.limit);
         }
     }
 
-    /// `(['"])([charset]+)(\1)` with `findall`'s left-to-right, non-overlapping scan.
-    fn quoted<'l>(&self, line: &'l str, out: &mut Vec<&'l str>) {
+    /// `(['"])([charset]+)(\1)` with `findall`'s left-to-right, non-overlapping scan, dropping values
+    /// shorter than `min_len`.
+    fn quoted<'l>(&self, line: &'l str, min_len: usize, out: &mut Vec<&'l str>) {
         let bytes = line.as_bytes();
         let mut pos = 0;
         while let Some(offset) = memchr2(b'"', b'\'', &bytes[pos..]) {
@@ -57,7 +58,9 @@ impl Entropy {
             let end = self.run_end(bytes, open + 1);
             // Quotes are outside both charsets, so the run cannot backtrack onto the closing quote.
             if end > open + 1 && bytes.get(end) == Some(&bytes[open]) {
-                out.push(&line[open + 1..end]);
+                if end - open > min_len {
+                    out.push(&line[open + 1..end]);
+                }
                 pos = end + 1;
             } else {
                 pos = end.max(open + 1);

@@ -3,6 +3,8 @@
 use std::fs::File;
 use std::io::{self, Read};
 
+use memchr::{memchr, memchr_iter};
+
 /// `str.isspace` for one character. Unlike `char::is_whitespace` this includes U+001C..U+001F.
 pub fn is_space(c: char) -> bool {
     matches!(c, '\t'..='\r' | '\x1c'..=' ') || (!c.is_ascii() && c.is_whitespace())
@@ -44,22 +46,44 @@ pub fn splitlines(s: &str) -> Vec<&str> {
 
 /// `file.readlines()` on newline-translated text: lines keep their trailing `\n`.
 pub fn readlines(s: &str) -> Vec<&str> {
-    s.split_inclusive('\n').collect()
+    // Counting first is quick, and growing the list would cost more time and memory.
+    let mut out = Vec::with_capacity(memchr_iter(b'\n', s.as_bytes()).count() + 1);
+    let mut start = 0;
+    for newline in memchr_iter(b'\n', s.as_bytes()) {
+        out.push(&s[start..=newline]);
+        start = newline + 1;
+    }
+    if start < s.len() {
+        out.push(&s[start..]);
+    }
+    out
 }
 
 /// Enough to recognise a binary file without reading all of it.
-const PROBE: u64 = 64 << 10;
+const PROBE: usize = 64 << 10;
 
 /// Text-mode `open(...).read()`. `None` is `UnicodeDecodeError`.
 pub fn read_text(path: &str) -> io::Result<Option<String>> {
     let mut file = File::open(path)?;
-    let mut bytes = Vec::new();
-    (&mut file).take(PROBE).read_to_end(&mut bytes)?;
+    let size = file.metadata().map_or(0, |m| m.len() as usize);
+    // With a byte to spare, one more read is enough to see the end of a small file.
+    let mut bytes = vec![0; size.min(PROBE) + 1];
+    let mut filled = 0;
+    while filled < bytes.len() {
+        match file.read(&mut bytes[filled..]) {
+            Ok(0) => {
+                bytes.truncate(filled);
+                return Ok(decode_text(bytes));
+            }
+            Ok(n) => filled += n,
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
+            Err(e) => return Err(e),
+        }
+    }
     // A character cut off at the end of the probe has no `error_len`.
     if std::str::from_utf8(&bytes).is_err_and(|e| e.error_len().is_some()) {
         return Ok(None);
     }
-    let size = file.metadata().map_or(0, |m| m.len() as usize);
     bytes.reserve_exact(size.saturating_sub(bytes.len()));
     file.read_to_end(&mut bytes)?;
     Ok(decode_text(bytes))
@@ -67,7 +91,7 @@ pub fn read_text(path: &str) -> io::Result<Option<String>> {
 
 /// Strict UTF-8 with universal newlines. `None` is `UnicodeDecodeError`.
 pub fn decode_text(mut bytes: Vec<u8>) -> Option<String> {
-    if bytes.contains(&b'\r') {
+    if memchr(b'\r', &bytes).is_some() {
         let mut kept = 0;
         let mut after_return = false;
         for i in 0..bytes.len() {
@@ -122,6 +146,27 @@ mod tests {
         assert_eq!(splitlines("a\r\nb\rc\x0bd\x1ce\u{2028}f\n"), ["a", "b", "c", "d", "e", "f"]);
         assert_eq!(splitlines("\n\n"), ["", ""]);
         assert!(splitlines("").is_empty());
+    }
+
+    #[test]
+    fn readlines_keeps_newlines() {
+        assert_eq!(readlines("a\n\nb"), ["a\n", "\n", "b"]);
+        assert_eq!(readlines("a\n"), ["a\n"]);
+        assert!(readlines("").is_empty());
+    }
+
+    #[test]
+    fn files_of_every_size_are_read_whole() {
+        let path = std::env::temp_dir().join(format!("pycompat-read-{}", std::process::id()));
+        for size in [0, 1, PROBE - 1, PROBE, PROBE + 1, PROBE + 2, 3 * PROBE] {
+            // Two-byte characters after an odd start, so that one of them straddles the end of the probe.
+            let text: String = "xé".chars().chain(std::iter::repeat('é')).take(size).collect();
+            std::fs::write(&path, &text).unwrap();
+            assert!(read_text(path.to_str().unwrap()).unwrap().unwrap() == text, "{size}");
+        }
+        std::fs::write(&path, [vec![b'a'; 2 * PROBE], vec![0xff]].concat()).unwrap();
+        assert_eq!(read_text(path.to_str().unwrap()).unwrap(), None);
+        std::fs::remove_file(&path).unwrap();
     }
 
     #[test]
