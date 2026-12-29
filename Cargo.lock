@@ -129,7 +129,7 @@ dependencies = [
 
 [[package]]
 name = "detect-secrets"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aho-corasick",
  "base64 0.22.1",
@@ -316,7 +316,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "pyargparse"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pycompat",
  "terminal_size",
@@ -324,25 +324,25 @@ dependencies = [
 
 [[package]]
 name = "pycompat"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "memchr",
 ]
 
 [[package]]
 name = "pyini"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pycompat",
 ]
 
 [[package]]
 name = "pyre"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "pyyaml"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pycompat",
 ]

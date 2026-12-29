@@ -7,17 +7,17 @@ commands, options and output, and reads and writes the same `.secrets.baseline` 
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Hexay/detect-secrets-rs/main/docs/benchmark.svg"
-       alt="Scan time and peak memory on six repositories. Python takes 4.5 to 65 seconds and 91 to 367 MB; Rust takes 0.02 to 1.2 seconds and 4 to 49 MB."
+       alt="Scan time and peak memory on six repositories. Python takes 4.3 to 34 seconds and 91 to 340 MB; Rust takes 0.02 to 0.17 seconds and 4 to 47 MB."
        width="880">
 </p>
 
-- **Scans are 53–242x faster** and use 8–23x less memory on these six repositories.
-- **The pre-commit hook takes 0.6 ms** on one small file, instead of 98 ms.
-- **Output is identical** to Python's on 133 open-source repositories (218,185 files, 69,949 findings), apart from the
+- **Scans are about 200–500x faster** and use 7–24x less memory on these six repositories.
+- **The pre-commit hook takes 0.5 ms** on one small file, instead of 98 ms.
+- **Output is identical** to Python's on 133 open-source repositories (390,691 files, 96,014 findings), apart from the
   timestamp.
 
-<sub>Median of 3 runs with 4 worker processes or threads, `scan --no-verify`, Ryzen 7 9700X, CPython 3.14. The machine was
-busy with other work, so treat the ratios as approximate. [Data](https://github.com/Hexay/detect-secrets-rs/blob/main/docs/benchmark.json)</sub>
+<sub>Median of 3 runs with 4 worker processes or threads, `scan --no-verify`, Ryzen 7 9700X, CPython 3.14. Time and
+memory come from separate runs, on a machine that was also doing other work, so treat the ratios as approximate. [Data](https://github.com/Hexay/detect-secrets-rs/blob/main/docs/benchmark.json)</sub>
 
 ## Install
 
@@ -48,7 +48,7 @@ With [pre-commit](https://pre-commit.com):
       name: Detect secrets
       entry: detect-secrets-hook --baseline .secrets.baseline
       language: python
-      additional_dependencies: [detect-secrets-rs==0.1.0]
+      additional_dependencies: [detect-secrets-rs==0.1.1]
 ```
 
 The [original documentation](https://github.com/Yelp/detect-secrets#readme) covers everything else.

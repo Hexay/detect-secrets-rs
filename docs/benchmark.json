@@ -5,79 +5,79 @@
     {
       "repo": "Lightning-AI-torchmetrics",
       "python": {
-        "cpu_s": 17.413,
-        "wall_s": 4.498,
-        "memory_mb": 91.0
+        "cpu_s": 16.481,
+        "wall_s": 4.273,
+        "memory_mb": 90.6
       },
       "rust": {
-        "cpu_s": 0.043,
-        "wall_s": 0.022,
-        "memory_mb": 4.0
+        "cpu_s": 0.028,
+        "wall_s": 0.017,
+        "memory_mb": 3.7
       }
     },
     {
       "repo": "MultiQC-MultiQC",
       "python": {
-        "cpu_s": 48.345,
-        "wall_s": 24.552,
-        "memory_mb": 171.6
+        "cpu_s": 47.579,
+        "wall_s": 24.578,
+        "memory_mb": 172.0
       },
       "rust": {
-        "cpu_s": 0.269,
-        "wall_s": 0.14,
-        "memory_mb": 21.0
+        "cpu_s": 0.134,
+        "wall_s": 0.057,
+        "memory_mb": 20.4
       }
     },
     {
       "repo": "Shopify-tapioca",
       "python": {
-        "cpu_s": 65.43,
-        "wall_s": 19.079,
-        "memory_mb": 157.9
+        "cpu_s": 62.302,
+        "wall_s": 19.129,
+        "memory_mb": 158.4
       },
       "rust": {
-        "cpu_s": 0.123,
-        "wall_s": 0.112,
-        "memory_mb": 10.7
+        "cpu_s": 0.091,
+        "wall_s": 0.038,
+        "memory_mb": 11.1
       }
     },
     {
       "repo": "DataDog-dd-trace-js",
       "python": {
-        "cpu_s": 121.637,
-        "wall_s": 32.249,
-        "memory_mb": 139.5
+        "cpu_s": 73.257,
+        "wall_s": 18.346,
+        "memory_mb": 139.6
       },
       "rust": {
-        "cpu_s": 0.379,
-        "wall_s": 0.133,
-        "memory_mb": 9.5
+        "cpu_s": 0.192,
+        "wall_s": 0.069,
+        "memory_mb": 7.1
       }
     },
     {
       "repo": "mozilla-pdf.js",
       "python": {
-        "cpu_s": 114.246,
-        "wall_s": 47.357,
-        "memory_mb": 301.3
+        "cpu_s": 64.765,
+        "wall_s": 26.384,
+        "memory_mb": 295.9
       },
       "rust": {
-        "cpu_s": 0.455,
-        "wall_s": 0.403,
-        "memory_mb": 24.1
+        "cpu_s": 0.116,
+        "wall_s": 0.05,
+        "memory_mb": 28.8
       }
     },
     {
       "repo": "docling-project-docling-core",
       "python": {
-        "cpu_s": 236.381,
-        "wall_s": 64.97,
-        "memory_mb": 367.4
+        "cpu_s": 136.432,
+        "wall_s": 34.319,
+        "memory_mb": 340.1
       },
       "rust": {
-        "cpu_s": 3.232,
-        "wall_s": 1.217,
-        "memory_mb": 48.7
+        "cpu_s": 0.613,
+        "wall_s": 0.166,
+        "memory_mb": 47.2
       }
     }
   ]

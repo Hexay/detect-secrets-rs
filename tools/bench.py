@@ -7,7 +7,6 @@ sampled sum of proportional set sizes.
 """
 import argparse
 import json
-import os
 import statistics
 import subprocess
 import tempfile
@@ -18,21 +17,18 @@ from pathlib import Path
 from corpus import CORPUS, PYTHON, ROOT
 
 PROGRAMS = {'python': PYTHON / 'detect-secrets', 'rust': ROOT / 'target/release/detect-secrets'}
-SAMPLE_EVERY = {'python': 0.1, 'rust': 0.002}
+SAMPLE_EVERY = {'python': 0.1, 'rust': 0.0005}
 
 
 def descendants(root):
-    children = {}
-    for entry in os.scandir('/proc'):
-        if entry.name.isdigit():
-            try:
-                stat = Path(entry.path, 'stat').read_text()
-            except OSError:
-                continue
-            children.setdefault(int(stat.rsplit(')', 1)[1].split()[1]), []).append(int(entry.name))
     pending, out = [root], []
     while pending:
-        found = children.get(pending.pop(), [])
+        found = []
+        for children in Path(f'/proc/{pending.pop()}/task').glob('*/children'):
+            try:
+                found += map(int, children.read_text().split())
+            except OSError:
+                continue
         out += found
         pending += found
     return out
