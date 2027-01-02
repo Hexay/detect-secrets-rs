@@ -30,6 +30,7 @@ def edit(path, old, new):
 
 
 NEW = scan('-n', to=BASELINE)
+EMPTY = scan('-n', 'made/clean.txt', to=BASELINE)
 STAGE = git('add', '-A')
 HOOK_FILES = ['upstream/files/file_with_secrets.py', 'upstream/config.env', 'made/mixed.py', 'made/clean.txt']
 STRINGS = [
@@ -115,6 +116,7 @@ def baselines():
 
 def hooks():
     check = hook('-n', '--baseline', BASELINE, *HOOK_FILES)
+    clean = hook('-n', '--baseline', BASELINE, 'made/clean.txt')
     shift = edit('made/mixed.py', 'import os', 'import os\n\n')
     return {
         'hook_plain': [hook('-n', *HOOK_FILES)],
@@ -132,6 +134,11 @@ def hooks():
         'hook_new_secret_json': [scan('-n', 'upstream', to=BASELINE), STAGE, hook('-n', '--json', *check[1][1:])],
         'hook_slim': [scan('-n', '--slim', to=BASELINE), STAGE, shift, check],
         'hook_old_version': [NEW, edit(BASELINE, '"version": "1.5.0"', '"version": "1.4.0"'), STAGE, check],
+        'hook_empty': [EMPTY, STAGE, clean],
+        'hook_empty_old_version': [EMPTY, edit(BASELINE, '"version": "1.5.0"', '"version": "1.4.0"'), STAGE, clean],
+        'hook_empty_unstaged': [EMPTY, STAGE, edit(BASELINE, '"version": "1.5.0"', '"version": "1.4.0"'), clean],
+        'hook_empty_new_secret': [EMPTY, STAGE, check],
+        'hook_empty_new_secret_json': [EMPTY, STAGE, hook('-n', '--json', *check[1][1:])],
         'hook_backslash': [hook('-n', 'made\\mixed.py')],
         'hook_root': [('hook', ['-C', '{repo}', '-n', 'made/mixed.py'], {})],
     }

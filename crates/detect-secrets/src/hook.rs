@@ -17,7 +17,9 @@ use crate::{baseline, files};
 const WIDTH: i64 = 80;
 
 pub fn main(args: Args, session: Session) -> Result<i32> {
-    let Session { settings, baseline: known } = session;
+    let Session { settings, baseline } = session;
+    // Upstream tests the baseline's truth value, so one without secrets counts as no baseline.
+    let known = baseline.filter(|known| !known.secrets.is_empty());
     if let Some(known) = &known {
         let Some(changed) = files::changed_but_unstaged()? else { return Ok(1) };
         if changed.contains(&known.filename) {
